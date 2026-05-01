@@ -23,9 +23,10 @@
   <link href="./assets/vendor/aos/aos.css" rel="stylesheet">
   <link href="./assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
   <link href="./assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
   <!-- Main CSS File -->
-  <link href="./assets/css/main.css" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/main.css">
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=OJeh7EfRsUeGio3vJY0KGgtYdw4cMXEoaZcScfmULY5xbAxFxL1O4QtZLdKMDsdr0SuAQ6oZWvGxMAqhcTX0IR-smJJjY4RNmcFea-xEDwaS3btfzJbrk1sFuLFCF9XObBj8ePezGinoNo79I3cEnPaMuS0Ahq-sKcS4krkKfAH4CCWM5KVrlCG6FfikQ92JKQU1LOkqiw6EO61fEogtwbxu7Vq_CEb3cPtCr2vdTUhNOVofabf0qdUHk5XVGHXOsM3aRpk-AplC1XdEUAP7BA" charset="UTF-8"></script>
+
 
 </head>
 
@@ -43,7 +44,7 @@
     <li><a href="./index.html#">Ana səhifə</a></li>
     <li><a href="./index.html#about">Haqqımızda</a></li>
     <li><a href="./index.html#services">Xidmətlər</a></li>
-          <li><a href="./assets/pages/blog-page.html">Xəbərlər</a></li>
+          <li><a href="./assets/pages/project/news-page.html">Xəbərlər</a></li>
 
     <li class="dropdown"><a href="./index.html#"><span>Kateqoriyalar</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
       <ul>
@@ -59,7 +60,7 @@
 </nav>
 
 
-     <a class="cta-btn" target="_blank" href="./assets/pages/iFerm/system/login.html">Daxil ol</a>
+     <a class="cta-btn" target="_blank" href="./assets/pages/iFerm/index.html">Daxil ol</a>
 
     </div>
   </header>
@@ -81,11 +82,11 @@
     <h2 class="typewrite">Təmir bizdə, rahatlıq sizdə.</h2>
 
     <p class="typewrite">
-      Fermerləri, ustaları və texnologiyanı bir araya gətirən platforma – <strong>iFerm</strong>
+      Fermerləri, ustaları və texnologiyanı bir araya gətirən platforma
     </p>
 
     <div class="d-flex mt-4">
-      <a href="#about" class="btn-get-started">Daha ətraflı</a>
+      <a href="#about" class="btn-color-btn btn-get-started">Daha ətraflı</a>
     </div>
   </div>
 
@@ -141,16 +142,16 @@
 </p>
          <div class="position-relative mt-4">
   <video
+    id="smartVideo"
     class="img-fluid rounded-4 w-100"
     autoplay
+    controls
     muted
     loop
     playsinline
-    controls
     poster="assets/img/about-2.jpg"
   >
     <source src="assets/video/iferm-video.mp4" type="video/mp4">
-    Sənin brauzerin video dəstəkləmir.
   </video>
 </div>
         </div>
@@ -185,7 +186,7 @@
         <div class="stats-item d-flex align-items-center w-100 h-100">
           <i class="bi bi-tools color-orange flex-shrink-0"></i>
           <div>
-            <span data-purecounter-start="0" data-purecounter-end="0" data-purecounter-duration="2" class="purecounter"></span>
+            <span data-purecounter-start="0" data-purecounter-end="1" data-purecounter-duration="2" class="purecounter"></span>
             <p>Fəaliyyətdə olan Ustalar</p>
           </div>
         </div>
@@ -207,7 +208,7 @@
         <div class="stats-item d-flex align-items-center w-100 h-100">
           <i class="bi bi-globe-americas color-pink flex-shrink-0"></i>
           <div>
-            <span data-purecounter-start="0" data-purecounter-end="0" data-purecounter-duration="2" class="purecounter"></span>
+            <span data-purecounter-start="0" data-purecounter-end="1" data-purecounter-duration="2" class="purecounter"></span>
             <p>Fəaliyyət Göstərilən Regionlar</p>
           </div>
         </div>
@@ -226,7 +227,7 @@
 
   <!-- Bölmə Başlığı -->
   <div class="container section-title" data-aos="fade-up">
-    <h2>Təmir və Servis</h2>
+    <h2 style="padding-bottom: 10px;">Təmir və Servis</h2>
     <p>Kənd təsərrüfatı texnikaları üçün peşəkar təmir, diaqnostika və texniki servis xidmətləri</p>
   </div>
   <!-- /Bölmə Başlığı -->
@@ -306,115 +307,174 @@
 </section>
 <!-- /Xidmətlər Bölməsi -->
 
+<div class="partners-slider">
+  <h2 class="partners-title">Tərəfdaşlar və Dəstəkçilər</h2>
 
-<div class="slider"><h2 style="text-align: center; padding-bottom: 20px;">Tərəfdaşlar və Dəstəkçilər</h2>
-  <div class="slide-track">
+  <div class="partners-slider-wrap">
+    <div class="partners-track">
+      <div class="partner-slide"><img src="assets/img/clients/client-1.png" alt="Client 1"></div>
+      <div class="partner-slide"><img src="assets/img/clients/client-2.png" alt="Client 2"></div>
+      <div class="partner-slide"><img src="assets/img/clients/client-3.png" alt="Client 3"></div>
+      <div class="partner-slide"><img src="assets/img/clients/client-4.png" alt="Client 4"></div>
+      <div class="partner-slide"><img src="assets/img/clients/client-5.png" alt="Client 5"></div>
+      <div class="partner-slide"><img src="assets/img/clients/client-6.png" alt="Client 6"></div>
 
-    <!-- Original 6 -->
-    <div class="slide"><img src="assets/img/clients/client-1.png" alt="Client 1"></div>
-    <div class="slide"><img src="assets/img/clients/client-2.png" alt="Client 2"></div>
-    <div class="slide"><img src="assets/img/clients/client-3.png" alt="Client 3"></div>
-    <div class="slide"><img src="assets/img/clients/client-4.png" alt="Client 4"></div>
-    <div class="slide"><img src="assets/img/clients/client-5.png" alt="Client 5"></div>
-    <div class="slide"><img src="assets/img/clients/client-6.png" alt="Client 6"></div>
-
-    <!-- Duplicate for infinite loop -->
-    <div class="slide"><img src="assets/img/clients/client-1.png" alt="Client 1"></div>
-    <div class="slide"><img src="assets/img/clients/client-2.png" alt="Client 2"></div>
-    <div class="slide"><img src="assets/img/clients/client-3.png" alt="Client 3"></div>
-    <div class="slide"><img src="assets/img/clients/client-4.png" alt="Client 4"></div>
-    <div class="slide"><img src="assets/img/clients/client-5.png" alt="Client 5"></div>
-    <div class="slide"><img src="assets/img/clients/client-6.png" alt="Client 6"></div>
-
+      <div class="partner-slide"><img src="assets/img/clients/client-1.png" alt="Client 1"></div>
+      <div class="partner-slide"><img src="assets/img/clients/client-2.png" alt="Client 2"></div>
+      <div class="partner-slide"><img src="assets/img/clients/client-3.png" alt="Client 3"></div>
+      <div class="partner-slide"><img src="assets/img/clients/client-4.png" alt="Client 4"></div>
+      <div class="partner-slide"><img src="assets/img/clients/client-5.png" alt="Client 5"></div>
+      <div class="partner-slide"><img src="assets/img/clients/client-6.png" alt="Client 6"></div>
+    </div>
   </div>
 </div>
 
-
-<section id="features" class="features section">
+<section id="features" class="features section py-5">
   <div class="container">
 
-    <div class="section-title text-center">
-      <h2>Servis İmkanları</h2>
+    <div class="section-title text-center mb-4">
+      <h2 style="padding-bottom: 10px;">Servis İmkanları</h2>
       <p>Texnikanızın təmiri üçün sürətli və effektiv həllər</p>
     </div>
 
-    <ul class="nav nav-tabs row d-flex">
+    <!-- Tabs -->
+    <ul class="nav nav-tabs features-tabs row g-3 d-flex border-0" role="tablist">
 
-      <li class="nav-item col-4">
-        <a class="nav-link active show" data-bs-toggle="tab" data-bs-target="#tab-1">
+      <li class="nav-item col-12 col-md-6 col-lg-4" role="presentation">
+        <button
+         style="display: flex; gap: 10px;"
+          class="nav-link active w-100 h-100"
+          id="tab1-tab"
+          data-bs-toggle="tab"
+          data-bs-target="#tab-1"
+          type="button"
+          role="tab"
+          aria-controls="tab-1"
+          aria-selected="true"
+        >
           <i class="bi bi-tools"></i>
-          <h4>Usta Tapma Sistemi</h4>
-        </a>
+          <span>Usta Tapma Sistemi</span>
+        </button>
       </li>
 
-      <li class="nav-item col-4">
-        <a class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-2">
+      <li class="nav-item col-12 col-md-6 col-lg-4" role="presentation">
+        <button style="display: flex; gap: 10px;"
+          class="nav-link w-100 h-100"
+          id="tab2-tab"
+          data-bs-toggle="tab"
+          data-bs-target="#tab-2"
+          type="button"
+          role="tab"
+          aria-controls="tab-2"
+          aria-selected="false"
+        >
           <i class="bi bi-speedometer2"></i>
-          <h4>Sürətli Servis</h4>
-        </a>
+          <span>Sürətli Servis</span>
+        </button>
       </li>
 
-      <li class="nav-item col-4">
-        <a class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-3">
+      <li class="nav-item col-12 col-md-6 col-lg-4 mx-md-auto" role="presentation">
+        <button style="display: flex; gap: 10px;"
+          class="nav-link w-100 h-100"
+          id="tab3-tab"
+          data-bs-toggle="tab"
+          data-bs-target="#tab-3"
+          type="button"
+          role="tab"
+          aria-controls="tab-3"
+          aria-selected="false"
+        >
           <i class="bi bi-clock-history"></i>
-          <h4>Təmir Tarixçəsi</h4>
-        </a>
+          <span>Təmir Tarixçəsi</span>
+        </button>
       </li>
 
     </ul>
 
-    <div class="tab-content mt-4">
+    <!-- Content -->
+    <div class="tab-content features-content mt-4">
 
       <!-- 1 -->
-      <div class="tab-pane fade active show" id="tab-1">
-        <div class="row">
-          <div class="col-lg-6">
+      <div
+        class="tab-pane fade show active"
+        id="tab-1"
+        role="tabpanel"
+        aria-labelledby="tab1-tab"
+      >
+        <div class="row align-items-center gy-4">
+          <div class="col-12 col-lg-6 order-2 order-lg-1">
             <h3>Ən yaxın ustanı saniyələr içində tap</h3>
-            <p>Texnikanın növünə uyğun olaraq sistem avtomatik ən uyğun ustanı təyin edir.</p>
-            <ul>
-              <li>✔ Real vaxtda usta tapma</li>
-              <li>✔ Birbaşa əlaqə</li>
-              <li>✔ Yerində xidmət</li>
+            <p>
+              Texnikanın növünə uyğun olaraq sistem avtomatik ən uyğun ustanı təyin edir.
+            </p>
+            <ul class="feature-list">
+              <li>Real vaxtda usta tapma</li>
+              <li>Birbaşa əlaqə</li>
+              <li>Yerində xidmət</li>
             </ul>
           </div>
-          <div class="col-lg-6 text-center">
-            <img src="assets/img/services/service-repair.png" class="img-fluid rounded-4">
+          <div class="col-12 col-lg-6 text-center order-1 order-lg-2">
+            <img
+              src="assets/img/services/service-repair.png"
+              class="img-fluid rounded-4 shadow-sm feature-img"
+              alt="Usta tapma sistemi"
+            >
           </div>
         </div>
       </div>
 
       <!-- 2 -->
-      <div class="tab-pane fade" id="tab-2">
-        <div class="row">
-          <div class="col-lg-6">
+      <div
+        class="tab-pane fade"
+        id="tab-2"
+        role="tabpanel"
+        aria-labelledby="tab2-tab"
+      >
+        <div class="row align-items-center gy-4">
+          <div class="col-12 col-lg-6 order-2 order-lg-1">
             <h3>Təcili servis xidməti</h3>
             <p>Texnika dayananda vaxt itirmədən usta yönləndirilir.</p>
-            <ul>
-              <li>✔ Sürətli cavab</li>
-              <li>✔ Prioritet xidmət</li>
-              <li>✔ Operativ həll</li>
+            <ul class="feature-list">
+              <li>Sürətli cavab</li>
+              <li>Prioritet xidmət</li>
+              <li>Operativ həll</li>
             </ul>
           </div>
-          <div class="col-lg-6 text-center">
-            <img src="assets/img/services/service-diagnostic.png" class="img-fluid rounded-4">
+          <div class="col-12 col-lg-6 text-center order-1 order-lg-2">
+            <img
+              src="assets/img/services/service-diagnostic.png"
+              class="img-fluid rounded-4 shadow-sm feature-img"
+              alt="Sürətli servis xidməti"
+            >
           </div>
         </div>
       </div>
 
       <!-- 3 -->
-      <div class="tab-pane fade" id="tab-3">
-        <div class="row">
-          <div class="col-lg-6">
+      <div
+        class="tab-pane fade"
+        id="tab-3"
+        role="tabpanel"
+        aria-labelledby="tab3-tab"
+      >
+        <div class="row align-items-center gy-4">
+          <div class="col-12 col-lg-6 order-2 order-lg-1">
             <h3>Bütün təmir tarixçəsi bir yerdə</h3>
-            <p>Hansı texnika nə vaxt təmir olunub – hamısı sistemdə saxlanılır.</p>
-            <ul>
-              <li>✔ Texnika tarixçəsi</li>
-              <li>✔ Xidmət qeydləri</li>
-              <li>✔ Təkrar problemlərin qarşısı</li>
+            <p>
+              Hansı texnika nə vaxt təmir olunub – hamısı sistemdə saxlanılır.
+            </p>
+            <ul class="feature-list">
+              <li>Texnika tarixçəsi</li>
+              <li>Xidmət qeydləri</li>
+              <li>Təkrar problemlərin qarşısı</li>
             </ul>
           </div>
-          <div class="col-lg-6 text-center">
-            <img src="assets/img/services/service-maintenance.png" class="img-fluid rounded-4">
+          <div class="col-12 col-lg-6 text-center order-1 order-lg-2">
+            <img
+              src="assets/img/services/service-maintenance.png"
+              class="img-fluid rounded-4 shadow-sm feature-img"
+              alt="Təmir tarixçəsi sistemi"
+            >
           </div>
         </div>
       </div>
@@ -426,7 +486,7 @@
 <section class="services-2 section light-background">
 
   <div class="container section-title text-center">
-    <h2>Servis Xidmətləri</h2>
+    <h2 style="padding-bottom: 10px;">Servis Xidmətləri</h2>
     <p>Fermerlər üçün rahat və sürətli xidmətlər</p>
   </div>
 
@@ -481,7 +541,7 @@
   <div class="container">
 
     <div class="section-title text-center">
-      <h2>İstifadəçi Rəyləri</h2>
+      <h2 style="padding-bottom: 10px;">İstifadəçi Rəyləri</h2>
       <p>iFerm xidmətindən istifadə edənlərin fikirləri</p>
     </div>
 
@@ -549,7 +609,7 @@
             <div class="info-item d-flex flex-column justify-content-center align-items-center" data-aos="fade-up" data-aos-delay="300">
               <i class="bi bi-telephone"></i>
               <h3>Telefon</h3>
-              <p>+994 50 123 45 67</p>
+              <p>+994 99 213 13 40</p>
             </div>
           </div>
 
@@ -557,7 +617,7 @@
             <div class="info-item d-flex flex-column justify-content-center align-items-center" data-aos="fade-up" data-aos-delay="400">
               <i class="bi bi-envelope"></i>
               <h3>Email</h3>
-              <p>info@iferm.az</p>
+              <p>iferm.platform@gmail.com</p>
             </div>
           </div>
 
@@ -656,7 +716,6 @@
            <li><i class="bi bi-chevron-right"></i> <a href="#">Ana səhifə</a></li>
           <li><i class="bi bi-chevron-right"></i> <a href="#about">Haqqımızda</a></li>
           <li><i class="bi bi-chevron-right"></i> <a href="#services">Xidmətlər</a></li>
-          <li><i class="bi bi-chevron-right"></i> <a href="#portfolio">Layihələr</a></li>
           <li><i class="bi bi-chevron-right"></i> <a href="#contact">Əlaqə</a></li>
         </ul>
       </div>
@@ -723,8 +782,468 @@
   <script src="assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
 
   <!-- Main JS File -->
-  <script src="assets/js/main.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script>
+    (function () {
+  "use strict";
+
+  const body = document.body;
+  const header = document.querySelector("#header");
+  const mobileNavToggleBtn = document.querySelector(".mobile-nav-toggle");
+  const scrollTop = document.querySelector(".scroll-top");
+
+  /**
+   * Apply .scrolled class to the body as the page is scrolled down
+   */
+  function toggleScrolled() {
+    if (!header || !body) return;
+
+    const isStickyHeader =
+      header.classList.contains("scroll-up-sticky") ||
+      header.classList.contains("sticky-top") ||
+      header.classList.contains("fixed-top");
+
+    if (!isStickyHeader) return;
+
+    if (window.scrollY > 100) {
+      body.classList.add("scrolled");
+    } else {
+      body.classList.remove("scrolled");
+    }
+  }
+
+  document.addEventListener("scroll", toggleScrolled);
+  window.addEventListener("load", toggleScrolled);
+
+  /**
+   * Mobile nav toggle
+   */
+  function mobileNavToggle() {
+    if (!body || !mobileNavToggleBtn) return;
+
+    body.classList.toggle("mobile-nav-active");
+    mobileNavToggleBtn.classList.toggle("bi-list");
+    mobileNavToggleBtn.classList.toggle("bi-x");
+  }
+
+  if (mobileNavToggleBtn) {
+    mobileNavToggleBtn.addEventListener("click", mobileNavToggle);
+  }
+
+  /**
+   * Hide mobile nav on same-page/hash links
+   */
+  document.querySelectorAll("#navmenu a").forEach((navmenu) => {
+    navmenu.addEventListener("click", () => {
+      if (document.querySelector(".mobile-nav-active")) {
+        mobileNavToggle();
+      }
+    });
+  });
+
+  /**
+   * smartVideo controls
+   */
+  const smartVideo = document.getElementById("smartVideo");
+
+  if (smartVideo) {
+    smartVideo.addEventListener("click", () => {
+      smartVideo.muted = !smartVideo.muted;
+    });
+
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              const playPromise = smartVideo.play();
+              if (playPromise && typeof playPromise.catch === "function") {
+                playPromise.catch(() => {});
+              }
+            } else {
+              smartVideo.pause();
+            }
+          });
+        },
+        { threshold: 0.5 }
+      );
+
+      observer.observe(smartVideo);
+    }
+  }
+
+  /**
+   * Toggle mobile nav dropdowns
+   */
+  document.querySelectorAll(".navmenu .toggle-dropdown").forEach((dropdownToggle) => {
+    dropdownToggle.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+
+      const dropdownItem = this.closest("li");
+      const submenu = dropdownItem ? dropdownItem.querySelector(":scope > ul") : null;
+
+      if (dropdownItem) dropdownItem.classList.toggle("active");
+      if (submenu) submenu.classList.toggle("dropdown-active");
+    });
+  });
+
+  /**
+   * Preloader
+   */
+  const preloader = document.querySelector("#preloader");
+  if (preloader) {
+    window.addEventListener("load", () => {
+      preloader.remove();
+    });
+  }
+
+  /**
+   * Scroll top button
+   */
+  function toggleScrollTop() {
+    if (!scrollTop) return;
+
+    if (window.scrollY > 100) {
+      scrollTop.classList.add("active");
+    } else {
+      scrollTop.classList.remove("active");
+    }
+  }
+
+  if (scrollTop) {
+    scrollTop.addEventListener("click", (e) => {
+      e.preventDefault();
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
+    });
+
+    window.addEventListener("load", toggleScrollTop);
+    document.addEventListener("scroll", toggleScrollTop);
+  }
+
+  /**
+   * Animation on scroll function and init
+   */
+  function aosInit() {
+    if (typeof AOS === "undefined") return;
+
+    AOS.init({
+      duration: 600,
+      easing: "ease-in-out",
+      once: true,
+      mirror: false,
+    });
+  }
+
+  window.addEventListener("load", aosInit);
+
+  /**
+   * Initiate glightbox
+   */
+  if (typeof GLightbox !== "undefined") {
+    GLightbox({
+      selector: ".glightbox",
+    });
+  }
+
+  /**
+   * Initiate Pure Counter
+   */
+  if (typeof PureCounter !== "undefined") {
+    new PureCounter();
+  }
+
+  /**
+   * Init swiper sliders
+   */
+  function initSwiper() {
+    if (typeof Swiper === "undefined") return;
+
+    document.querySelectorAll(".init-swiper").forEach((swiperElement) => {
+      const configEl = swiperElement.querySelector(".swiper-config");
+      if (!configEl) return;
+
+      let config = {};
+      try {
+        config = JSON.parse(configEl.innerHTML.trim());
+      } catch (error) {
+        console.error("Swiper config JSON xətası:", error);
+        return;
+      }
+
+      if (
+        swiperElement.classList.contains("swiper-tab") &&
+        typeof initSwiperWithCustomPagination === "function"
+      ) {
+        initSwiperWithCustomPagination(swiperElement, config);
+      } else {
+        new Swiper(swiperElement, config);
+      }
+    });
+  }
+
+  window.addEventListener("load", initSwiper);
+
+  // Recalculate premium sliders after fonts/assets settle
+  window.addEventListener("load", () => {
+    setTimeout(() => {
+      if (typeof Swiper !== "undefined") {
+        document.querySelectorAll(".swiper").forEach((el) => {
+          if (el.swiper && typeof el.swiper.update === "function") {
+            el.swiper.update();
+          }
+        });
+      }
+    }, 250);
+  });
+
+  /**
+   * Init isotope layout and filters
+   */
+  if (typeof imagesLoaded !== "undefined" && typeof Isotope !== "undefined") {
+    document.querySelectorAll(".isotope-layout").forEach((isotopeItem) => {
+      const container = isotopeItem.querySelector(".isotope-container");
+      if (!container) return;
+
+      const layout = isotopeItem.getAttribute("data-layout") ?? "masonry";
+      const filter = isotopeItem.getAttribute("data-default-filter") ?? "*";
+      const sort = isotopeItem.getAttribute("data-sort") ?? "original-order";
+
+      let isoInstance = null;
+
+      imagesLoaded(container, function () {
+        isoInstance = new Isotope(container, {
+          itemSelector: ".isotope-item",
+          layoutMode: layout,
+          filter: filter,
+          sortBy: sort,
+        });
+      });
+
+      isotopeItem.querySelectorAll(".isotope-filters li").forEach((filterBtn) => {
+        filterBtn.addEventListener("click", function () {
+          const activeFilter = isotopeItem.querySelector(
+            ".isotope-filters .filter-active"
+          );
+
+          if (activeFilter) {
+            activeFilter.classList.remove("filter-active");
+          }
+
+          this.classList.add("filter-active");
+
+          if (isoInstance) {
+            isoInstance.arrange({
+              filter: this.getAttribute("data-filter"),
+            });
+          }
+
+          aosInit();
+        });
+      });
+    });
+  }
+
+  /**
+   * Hero image -> video fade switch
+   */
+  window.addEventListener("load", () => {
+    const heroVideo = document.getElementById("heroVideo");
+    const heroImage = document.getElementById("heroImage");
+
+    if (heroVideo && heroImage) {
+      const revealVideo = () => {
+        heroVideo.style.opacity = "1";
+        heroImage.style.opacity = "0";
+      };
+
+      const keepImageOnly = () => {
+        heroVideo.style.opacity = "0";
+        heroImage.style.opacity = "1";
+      };
+
+      heroVideo.addEventListener("canplay", () => {
+        setTimeout(revealVideo, 1800);
+      }, { once: true });
+
+      heroVideo.addEventListener("error", keepImageOnly, { once: true });
+
+      const playPromise = heroVideo.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(keepImageOnly);
+      }
+    }
+  });
+
+  /**
+   * Correct scrolling position upon page load for URLs containing hash links.
+   */
+  window.addEventListener("load", () => {
+    if (!window.location.hash) return;
+
+    let section = null;
+    try {
+      section = document.querySelector(window.location.hash);
+    } catch (error) {
+      return;
+    }
+
+    if (!section) return;
+
+    setTimeout(() => {
+      const scrollMarginTop = parseInt(getComputedStyle(section).scrollMarginTop) || 0;
+
+      window.scrollTo({
+        top: section.offsetTop - scrollMarginTop,
+        behavior: "smooth",
+      });
+    }, 100);
+  });
+
+  /**
+   * Navmenu Scrollspy
+   */
+  const navmenuLinks = document.querySelectorAll(".navmenu a");
+
+  function navmenuScrollspy() {
+    navmenuLinks.forEach((navmenuLink) => {
+      if (!navmenuLink.hash) return;
+
+      let section = null;
+      try {
+        section = document.querySelector(navmenuLink.hash);
+      } catch (error) {
+        return;
+      }
+
+      if (!section) return;
+
+      const position = window.scrollY + 200;
+
+      if (
+        position >= section.offsetTop &&
+        position <= section.offsetTop + section.offsetHeight
+      ) {
+        document
+          .querySelectorAll(".navmenu a.active")
+          .forEach((link) => link.classList.remove("active"));
+
+        navmenuLink.classList.add("active");
+      } else {
+        navmenuLink.classList.remove("active");
+      }
+    });
+  }
+
+  window.addEventListener("load", navmenuScrollspy);
+  document.addEventListener("scroll", navmenuScrollspy);
+})();
+
+(function () {
+  function tokenizeHTML(html) {
+    return html.match(/<[^>]+>|[^<]+/g) || [];
+  }
+
+  function typeHTML(el, html, speed, startDelay) {
+    const tokens = tokenizeHTML(html);
+    const originalHTML = html;
+
+    el.innerHTML = "";
+    el.classList.add("typewrite-caret");
+
+    let i = 0;
+    let j = 0;
+    let currentText = "";
+
+    function typeToken() {
+      if (i >= tokens.length) {
+        el.classList.remove("typewrite-caret");
+        return;
+      }
+
+      const tk = tokens[i];
+
+      if (tk.startsWith("<")) {
+        el.innerHTML += tk;
+        i++;
+        requestAnimationFrame(typeToken);
+      } else {
+        currentText = tk;
+        j = 0;
+        typeChar();
+      }
+    }
+
+    function typeChar() {
+      if (j < currentText.length) {
+        el.innerHTML += currentText[j++];
+        setTimeout(typeChar, speed);
+      } else {
+        i++;
+        requestAnimationFrame(typeToken);
+      }
+    }
+
+    // boş HTML olduqda problem çıxmasın
+    if (!originalHTML) {
+      el.classList.remove("typewrite-caret");
+      return;
+    }
+
+    setTimeout(typeToken, startDelay);
+  }
+
+  function initTypewriters() {
+    const els = document.querySelectorAll(".typewrite");
+    if (!els.length) return;
+
+    if (!("IntersectionObserver" in window)) {
+      els.forEach((el) => {
+        if (el.__typed) return;
+        el.__typed = true;
+
+        const speed = +el.dataset.speed || 30;
+        const delay = +el.dataset.startDelay || 0;
+        const html = el.innerHTML.trim();
+
+        typeHTML(el, html, speed, delay);
+      });
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+
+          const el = entry.target;
+          if (el.__typed) return;
+
+          el.__typed = true;
+
+          const speed = +el.dataset.speed || 30;
+          const delay = +el.dataset.startDelay || 0;
+          const html = el.innerHTML.trim();
+
+          typeHTML(el, html, speed, delay);
+          io.unobserve(el);
+        });
+      },
+      { threshold: 0.2 }
+    );
+
+    els.forEach((el) => io.observe(el));
+  }
+
+  if (document.readyState !== "loading") {
+    initTypewriters();
+  } else {
+    document.addEventListener("DOMContentLoaded", initTypewriters);
+  }
+})();
+  </script>
 </body>
 
 </html>

@@ -1,85 +1,1250 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="az">
 <head>
-  <meta charset="utf-8">
-  <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <title>iFerm - Fermer Təlimi</title>
-  <meta name="description" content="">
-  <meta name="keywords" content="">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iFerm | Fermer Təlimi</title>
 
-  <!-- Favicons -->
-   <link href="../img/favicon.png" rel="icon">
-  <link href="../img/apple-touch-icon.png" rel="apple-touch-icon">
+  <link href="../img/favicon.png" rel="icon">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Raleway:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
 
   <link href="../vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <link href="../vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
   <link href="../vendor/aos/aos.css" rel="stylesheet">
-  <link href="../vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
-  <link href="../vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="../css/main.css">
+
+  <style>
+    :root{
+      --bg:#050807;
+      --bg2:#0b1510;
+      --gold:#d8b35a;
+      --gold2:#fff1b8;
+      --green:#1fc16b;
+      --green2:#0a7c42;
+      --white:#ffffff;
+      --muted:#b8c4bd;
+      --glass:rgba(255,255,255,.075);
+      --line:rgba(255,255,255,.13);
+    }
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+
+    body{
+      font-family:"Manrope",sans-serif;
+      background:var(--bg);
+      color:var(--white);
+      overflow-x:hidden;
+    }
+
+    body.mobile-nav-active{
+      overflow:hidden;
+    }
+
+    a{
+      text-decoration:none;
+    }
+
+    .page-bg{
+      position:fixed;
+      inset:0;
+      z-index:-5;
+      background:
+        radial-gradient(circle at 20% 15%,rgba(31,193,107,.22),transparent 28%),
+        radial-gradient(circle at 80% 20%,rgba(216,179,90,.18),transparent 25%),
+        linear-gradient(135deg,#020403,#07130d 45%,#020403);
+    }
+
+    .page-bg::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size:54px 54px;
+      mask-image:linear-gradient(to bottom,black,transparent 85%);
+    }
+
+    .header{
+      position:fixed;
+      top:0;
+      width:100%;
+      z-index:999;
+      padding:16px 0;
+      background:rgba(4,10,7,.78);
+      backdrop-filter:blur(22px);
+      -webkit-backdrop-filter:blur(22px);
+      border-bottom:1px solid var(--line);
+      transition:.3s ease;
+    }
+
+    .logo{
+      display:flex;
+      align-items:center;
+    }
+
+    .logo h1{
+      font-family:"Playfair Display",serif;
+      font-size:34px;
+      font-weight:900;
+      margin:0;
+      letter-spacing:-1px;
+    }
+
+    .logo .i{color:var(--green)}
+    .logo .f{color:var(--white)}
+
+    .navmenu ul{
+      list-style:none;
+      display:flex;
+      gap:24px;
+      margin:0;
+      padding:0;
+      align-items:center;
+    }
+
+    .navmenu li{
+      position:relative;
+    }
+
+    .navmenu a{
+      color:#eaf5ee;
+      font-size:14px;
+      font-weight:800;
+      transition:.3s;
+      position:relative;
+      display:flex;
+      align-items:center;
+      gap:6px;
+      white-space:nowrap;
+    }
+
+    .navmenu > ul > li > a::after{
+      content:"";
+      position:absolute;
+      left:0;
+      bottom:-7px;
+      width:0;
+      height:2px;
+      background:linear-gradient(90deg,var(--green),var(--gold));
+      transition:.3s;
+    }
+
+    .navmenu a:hover,
+    .navmenu .active{
+      color:var(--gold2);
+    }
+
+    .navmenu > ul > li > a:hover::after{
+      width:100%;
+    }
+
+    .navmenu .dropdown ul{
+      position:absolute;
+      top:42px;
+      left:0;
+      min-width:285px;
+      display:block;
+      opacity:0;
+      visibility:hidden;
+      transform:translateY(16px);
+      padding:12px;
+      border-radius:24px;
+      background:rgba(4,10,7,.97);
+      border:1px solid var(--line);
+      box-shadow:0 35px 85px rgba(0,0,0,.5);
+      backdrop-filter:blur(24px);
+      -webkit-backdrop-filter:blur(24px);
+      transition:.3s ease;
+    }
+
+    .navmenu .dropdown:hover > ul{
+      opacity:1;
+      visibility:visible;
+      transform:translateY(0);
+    }
+
+    .navmenu .dropdown ul li{
+      width:100%;
+    }
+
+    .navmenu .dropdown ul a{
+      width:100%;
+      padding:13px 14px;
+      border-radius:15px;
+      color:#eaf5ee;
+      font-size:13.5px;
+      font-weight:800;
+      transition:.3s;
+    }
+
+    .navmenu .dropdown ul a:hover{
+      background:linear-gradient(135deg,rgba(31,193,107,.16),rgba(216,179,90,.13));
+      color:var(--gold2);
+      transform:translateX(4px);
+    }
+
+    .login-btn{
+      padding:12px 24px;
+      border-radius:50px;
+      color:#06110b;
+      background:linear-gradient(135deg,var(--gold2),var(--gold));
+      font-weight:900;
+      box-shadow:0 18px 45px rgba(216,179,90,.28);
+      transition:.35s;
+      white-space:nowrap;
+    }
+
+    .login-btn:hover{
+      transform:translateY(-4px);
+      color:#06110b;
+      box-shadow:0 25px 65px rgba(216,179,90,.38);
+    }
+
+    .mobile-nav-toggle{
+      display:none;
+      width:46px;
+      height:46px;
+      border-radius:16px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.08);
+      color:white;
+      font-size:24px;
+      align-items:center;
+      justify-content:center;
+      margin-left:12px;
+      transition:.3s;
+    }
+
+    .mobile-nav-toggle:hover{
+      background:rgba(216,179,90,.16);
+      color:var(--gold2);
+    }
+
+    .hero{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      position:relative;
+      padding:150px 0 90px;
+      overflow:hidden;
+    }
+
+    .hero::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(90deg,rgba(0,0,0,.88),rgba(0,0,0,.42),rgba(0,0,0,.82));
+      z-index:1;
+    }
+
+    .hero-img,
+    .hero-video{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      opacity:.22;
+    }
+
+    .hero-video{
+      opacity:0;
+      transition:1.5s ease;
+    }
+
+    .hero-content{
+      position:relative;
+      z-index:2;
+    }
+
+    .official-badge{
+      display:inline-flex;
+      align-items:center;
+      gap:12px;
+      padding:11px 18px;
+      border-radius:50px;
+      color:var(--gold2);
+      background:rgba(216,179,90,.11);
+      border:1px solid rgba(216,179,90,.35);
+      font-size:14px;
+      font-weight:800;
+      margin-bottom:26px;
+      box-shadow:inset 0 0 30px rgba(216,179,90,.06);
+    }
+
+    .hero h1{
+      font-family:"Playfair Display",serif;
+      font-size:clamp(48px,7vw,94px);
+      line-height:.98;
+      font-weight:900;
+      letter-spacing:-3px;
+      margin-bottom:28px;
+    }
+
+    .hero h1 span{
+      background:linear-gradient(135deg,var(--gold2),var(--gold),var(--green));
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+
+    .hero p{
+      max-width:760px;
+      color:#d7e2dc;
+      font-size:19px;
+      line-height:1.9;
+      margin-bottom:34px;
+    }
+
+    .hero-actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:16px;
+      margin-bottom:42px;
+    }
+
+    .primary-btn,
+    .secondary-btn{
+      padding:16px 28px;
+      border-radius:18px;
+      font-weight:900;
+      transition:.35s;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .primary-btn{
+      color:#06110b;
+      background:linear-gradient(135deg,var(--gold2),var(--gold));
+      box-shadow:0 24px 55px rgba(216,179,90,.26);
+    }
+
+    .secondary-btn{
+      color:white;
+      background:rgba(255,255,255,.08);
+      border:1px solid var(--line);
+      backdrop-filter:blur(18px);
+    }
+
+    .primary-btn:hover,
+    .secondary-btn:hover{
+      transform:translateY(-5px);
+      color:white;
+    }
+
+    .primary-btn:hover{
+      color:#06110b;
+    }
+
+    .social-row{
+      display:flex;
+      gap:14px;
+      flex-wrap:wrap;
+    }
+
+    .social-row a{
+      width:48px;
+      height:48px;
+      border-radius:16px;
+      display:grid;
+      place-items:center;
+      color:white;
+      background:rgba(255,255,255,.08);
+      border:1px solid var(--line);
+      backdrop-filter:blur(15px);
+      font-size:20px;
+      transition:.35s;
+    }
+
+    .social-row a:hover{
+      transform:translateY(-6px) scale(1.04);
+      background:linear-gradient(135deg,var(--green),var(--gold));
+      color:#06110b;
+      box-shadow:0 18px 40px rgba(31,193,107,.25);
+    }
+
+    .pres-card{
+      background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.045));
+      border:1px solid var(--line);
+      border-radius:36px;
+      padding:34px;
+      backdrop-filter:blur(24px);
+      box-shadow:0 40px 100px rgba(0,0,0,.45);
+      position:relative;
+      overflow:hidden;
+    }
+
+    .pres-card::before{
+      content:"";
+      position:absolute;
+      top:-70px;
+      right:-70px;
+      width:190px;
+      height:190px;
+      background:radial-gradient(circle,var(--gold),transparent 65%);
+      opacity:.18;
+    }
+
+    .pres-card h3{
+      font-family:"Playfair Display",serif;
+      font-size:32px;
+      font-weight:900;
+      margin-bottom:24px;
+    }
+
+    .pres-item{
+      display:flex;
+      gap:16px;
+      padding:18px 0;
+      border-bottom:1px solid rgba(255,255,255,.11);
+    }
+
+    .pres-item:last-child{
+      border-bottom:none;
+    }
+
+    .pres-item i{
+      min-width:48px;
+      height:48px;
+      border-radius:17px;
+      display:grid;
+      place-items:center;
+      background:linear-gradient(135deg,rgba(31,193,107,.24),rgba(216,179,90,.16));
+      color:var(--gold2);
+      font-size:22px;
+    }
+
+    .pres-item strong{
+      display:block;
+      font-size:16px;
+      margin-bottom:5px;
+    }
+
+    .pres-item span{
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.6;
+    }
+
+    .section{
+      padding:105px 0;
+      position:relative;
+    }
+
+    .section-title{
+      text-align:center;
+      margin-bottom:60px;
+    }
+
+    .section-title small{
+      color:var(--gold);
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:3px;
+    }
+
+    .section-title h2{
+      font-family:"Playfair Display",serif;
+      font-size:clamp(34px,5vw,62px);
+      font-weight:900;
+      margin-top:12px;
+      letter-spacing:-2px;
+    }
+
+    .section-title p{
+      color:var(--muted);
+      max-width:720px;
+      margin:16px auto 0;
+      line-height:1.8;
+    }
+
+    .premium-card{
+      height:100%;
+      padding:34px;
+      border-radius:34px;
+      background:linear-gradient(180deg,rgba(255,255,255,.095),rgba(255,255,255,.035));
+      border:1px solid var(--line);
+      transition:.4s;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .premium-card::after{
+      content:"";
+      position:absolute;
+      inset:auto -40px -80px auto;
+      width:150px;
+      height:150px;
+      background:radial-gradient(circle,var(--green),transparent 70%);
+      opacity:.16;
+    }
+
+    .premium-card:hover{
+      transform:translateY(-12px);
+      border-color:rgba(216,179,90,.5);
+      box-shadow:0 35px 80px rgba(0,0,0,.35);
+    }
+
+    .premium-icon{
+      width:68px;
+      height:68px;
+      border-radius:24px;
+      display:grid;
+      place-items:center;
+      font-size:30px;
+      color:#06110b;
+      background:linear-gradient(135deg,var(--gold2),var(--gold));
+      margin-bottom:24px;
+    }
+
+    .premium-card h4{
+      font-size:22px;
+      font-weight:900;
+      margin-bottom:14px;
+    }
+
+    .premium-card p{
+      color:var(--muted);
+      line-height:1.8;
+      margin:0;
+    }
+
+    .stats{
+      padding:70px 0;
+      background:linear-gradient(135deg,rgba(216,179,90,.11),rgba(31,193,107,.12));
+      border-top:1px solid var(--line);
+      border-bottom:1px solid var(--line);
+    }
+
+    .stat-box{
+      text-align:center;
+      padding:24px;
+    }
+
+    .stat-box h3{
+      font-family:"Playfair Display",serif;
+      font-size:52px;
+      font-weight:900;
+      color:var(--gold2);
+      margin-bottom:8px;
+    }
+
+    .stat-box p{
+      color:#d8e4dd;
+      font-weight:700;
+      margin:0;
+    }
+
+    .program-panel{
+      border-radius:40px;
+      padding:45px;
+      background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.035));
+      border:1px solid var(--line);
+      box-shadow:0 35px 90px rgba(0,0,0,.32);
+    }
+
+    .program-step{
+      display:flex;
+      gap:18px;
+      padding:20px;
+      border-radius:24px;
+      background:rgba(255,255,255,.055);
+      border:1px solid rgba(255,255,255,.09);
+      margin-bottom:16px;
+      transition:.3s;
+    }
+
+    .program-step:hover{
+      background:rgba(216,179,90,.1);
+      transform:translateX(8px);
+    }
+
+    .program-step .num{
+      min-width:44px;
+      height:44px;
+      border-radius:15px;
+      display:grid;
+      place-items:center;
+      font-weight:900;
+      color:#06110b;
+      background:linear-gradient(135deg,var(--gold2),var(--gold));
+    }
+
+    .program-step strong{
+      display:block;
+      margin-bottom:5px;
+    }
+
+    .program-step span{
+      color:var(--muted);
+      line-height:1.6;
+    }
+
+    .social-section{
+      padding:90px 0;
+      background:rgba(255,255,255,.025);
+    }
+
+    .social-card{
+      height:100%;
+      padding:30px;
+      border-radius:30px;
+      background:rgba(255,255,255,.075);
+      border:1px solid var(--line);
+      text-align:center;
+      transition:.35s;
+    }
+
+    .social-card:hover{
+      transform:translateY(-10px);
+      background:linear-gradient(135deg,rgba(31,193,107,.18),rgba(216,179,90,.13));
+    }
+
+    .social-card i{
+      font-size:42px;
+      color:var(--gold2);
+      margin-bottom:16px;
+    }
+
+    .social-card h5{
+      font-weight:900;
+      margin-bottom:8px;
+      color:white;
+    }
+
+    .social-card p{
+      color:var(--muted);
+      font-size:14px;
+      margin:0;
+    }
+
+    .final-cta{
+      padding:110px 0;
+      text-align:center;
+      background:
+        radial-gradient(circle at center,rgba(216,179,90,.16),transparent 35%),
+        linear-gradient(180deg,#07130d,#020403);
+    }
+
+    .final-cta h2{
+      font-family:"Playfair Display",serif;
+      font-size:clamp(38px,6vw,72px);
+      font-weight:900;
+      letter-spacing:-2px;
+      margin-bottom:22px;
+    }
+
+    .final-cta p{
+      color:var(--muted);
+      max-width:760px;
+      margin:0 auto 34px;
+      line-height:1.9;
+      font-size:18px;
+    }
+
+    footer{
+      padding:30px 0;
+      border-top:1px solid var(--line);
+      background:#020403;
+      color:var(--muted);
+      text-align:center;
+      font-size:14px;
+    }
+
+    @media(max-width:1199px){
+      .navmenu ul{
+        gap:16px;
+      }
+
+      .navmenu a{
+        font-size:13px;
+      }
+
+      .login-btn{
+        padding:11px 18px;
+      }
+    }
+
+    @media(max-width:992px){
+      .mobile-nav-toggle{
+        display:flex;
+      }
+
+      .navmenu{
+        position:fixed;
+        top:82px;
+        left:16px;
+        right:16px;
+        display:block;
+        max-height:calc(100vh - 110px);
+        overflow-y:auto;
+        opacity:0;
+        visibility:hidden;
+        transform:translateY(-18px);
+        transition:.35s ease;
+        padding:18px;
+        border-radius:28px;
+        background:rgba(4,10,7,.98);
+        border:1px solid var(--line);
+        box-shadow:0 35px 90px rgba(0,0,0,.58);
+        backdrop-filter:blur(26px);
+        -webkit-backdrop-filter:blur(26px);
+      }
+
+      body.mobile-nav-active .navmenu{
+        opacity:1;
+        visibility:visible;
+        transform:translateY(0);
+      }
+
+      .navmenu ul{
+        flex-direction:column;
+        align-items:stretch;
+        gap:8px;
+      }
+
+      .navmenu > ul > li > a{
+        justify-content:space-between;
+        width:100%;
+        padding:14px 15px;
+        border-radius:17px;
+        background:rgba(255,255,255,.055);
+        border:1px solid rgba(255,255,255,.07);
+      }
+
+      .navmenu > ul > li > a::after{
+        display:none;
+      }
+
+      .navmenu > ul > li > a:hover{
+        background:rgba(216,179,90,.12);
+      }
+
+      .navmenu .dropdown ul{
+        position:static;
+        min-width:100%;
+        opacity:1;
+        visibility:visible;
+        transform:none;
+        display:none;
+        margin-top:8px;
+        padding:10px;
+        background:rgba(255,255,255,.05);
+        box-shadow:none;
+        border-radius:18px;
+      }
+
+      .navmenu .dropdown.active ul{
+        display:block;
+      }
+
+      .navmenu .dropdown:hover > ul{
+        transform:none;
+      }
+
+      .navmenu .dropdown ul a{
+        padding:12px 13px;
+        font-size:13px;
+      }
+
+      .pres-card{
+        margin-top:40px;
+      }
+
+      .hero h1{
+        letter-spacing:-1px;
+      }
+    }
+
+    @media(max-width:576px){
+      .header{
+        padding:13px 0;
+      }
+
+      .logo h1{
+        font-size:29px;
+      }
+
+      .login-btn{
+        padding:10px 14px;
+        font-size:13px;
+      }
+
+      .mobile-nav-toggle{
+        width:42px;
+        height:42px;
+        border-radius:14px;
+        font-size:22px;
+        margin-left:8px;
+      }
+
+      .navmenu{
+        top:72px;
+        left:10px;
+        right:10px;
+        border-radius:22px;
+      }
+
+      .hero{
+        padding-top:130px;
+      }
+
+      .program-panel{
+        padding:25px;
+      }
+
+      .social-row a{
+        width:44px;
+        height:44px;
+      }
+    }
+  </style>
 </head>
+
 <body>
-  <header style="background-color: rgba(21, 34, 45, 0.6)"
-id="header" class="header d-flex align-items-center fixed-top">
-    <div class="container-fluid container-xl position-relative d-flex align-items-center">
 
-      <a href="./index.html" class="logo d-flex align-items-center me-auto">
-     
-        <h1 class="sitename"><span style="color:green;">i</span><span style="color:white;">Ferm</span></h1>
-      </a>
- <nav id="navmenu" class="navmenu">
-  <ul>
-    <li><a href="./index.html#">Ana səhifə</a></li>
-    <li><a href="./index.html#about">Haqqımızda</a></li>
-    <li><a href="./index.html#services">Xidmətlər</a></li>
-          <li><a href="./assets/pages/blog-page.html">Xəbərlər</a></li>
+<div class="page-bg"></div>
 
-    <li class="dropdown"><a href="./index.html#"><span>Kateqoriyalar</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+<header class="header">
+  <div class="container d-flex align-items-center">
+    <a href="../../index.html" class="logo me-auto">
+      <h1><span class="i">i</span><span class="f">Ferm</span></h1>
+    </a>
+
+    <nav class="navmenu me-4" id="navmenu">
       <ul>
-        <li><a target="_blank" href="../pages/weather.html">Hava Prognozu</a></li>
-        <li><a target="_blank" href="https://priorleasing.az/az/kataloq/kt-texnikasi">Kənd təsərrüfatı texnikaları</a></li>
-        <li><a target="_blank" href="https://agrotam.az/">Ehtiyat hissələri</a></li>
-        <li><a href="../pages/farmerLesson.html">Fermerlər üçün təlimlər</a></li>
+        <li><a href="../../index.html#">Ana səhifə</a></li>
+        <li><a href="../../index.html#about">Haqqımızda</a></li>
+        <li><a href="../../index.html#services">Xidmətlər</a></li>
+        <li><a href="../pages/project/news-page.html">Xəbərlər</a></li>
+
+        <li class="dropdown">
+          <a href="#">
+            <span>Kateqoriyalar</span>
+            <i class="bi bi-chevron-down toggle-dropdown"></i>
+          </a>
+          <ul>
+            <li><a target="_blank" href="../pages/weather.html">Hava Proqnozu</a></li>
+            <li><a target="_blank" href="https://priorleasing.az/az/kataloq/kt-texnikasi">Kənd təsərrüfatı texnikaları</a></li>
+            <li><a target="_blank" href="https://agrotam.az/">Ehtiyat hissələri</a></li>
+            <li><a href="../pages/farmerLesson.html">Fermerlər üçün təlimlər</a></li>
+          </ul>
+        </li>
+
+        <li><a href="../../index.html#contact">Əlaqə</a></li>
       </ul>
-    </li>
-    <li><a href="../../index.html#contact">Əlaqə</a></li>
-  </ul>
-  <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
-</nav>
+    </nav>
 
+    <a class="login-btn" href="./iFerm/src/assets/../components/pages/admin.html" target="_blank">
+      Daxil ol
+    </a>
 
-     <a class="cta-btn" target="_blank" href="./assets/pages/iFerm/system/login.html">Daxil ol</a>
+    <button class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Menyu">
+      <i class="bi bi-list"></i>
+    </button>
+  </div>
+</header>
 
-    </div>
-  </header>
-  <section id="hero" class="hero section dark-background">
-
-  <img id="heroImage2" src="../img/hero-bg.png" class="hero-bg" alt="iFerm fon">
-
+<section class="hero">
+  <img id="heroImage2" src="../img/hero-bg.png" class="hero-img" alt="iFerm">
   <video id="heroVideo2" class="hero-video" autoplay muted loop playsinline>
     <source src="../video/hero.MOV" type="video/mp4">
   </video>
 
-  <div class="container d-flex flex-column align-items-center">
-  </div>
+  <div class="container hero-content">
+    <div class="row align-items-center">
+      <div class="col-lg-7" data-aos="fade-right">
+        <div class="official-badge">
+          <i class="bi bi-award-fill"></i>
+          Rəqəmsal kənd təsərrüfatı üzrə fermer təlim platforması
+        </div>
 
+        <h1>
+          Fermer biliyi, <span>texnologiya və gələcəyin aqrar idarəetməsi</span>
+        </h1>
+
+        <p>
+          iFerm Fermer Təlimi kənd təsərrüfatı sahəsində fermerlərin texniki,
+          rəqəmsal və praktik biliklərini artırmaq üçün hazırlanmış peşəkar
+          maarifləndirmə platformasıdır. Məqsəd fermeri daha məlumatlı,
+          texnikanı daha səmərəli, təsərrüfatı isə daha dayanıqlı etməkdir.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#program" class="primary-btn">
+            Təlim proqramı <i class="bi bi-arrow-right"></i>
+          </a>
+          <a href="#social" class="secondary-btn">
+            Sosial şəbəkələr <i class="bi bi-share-fill"></i>
+          </a>
+        </div>
+
+        <div class="social-row">
+          <a href="https://www.linkedin.com/company/iferm" target="_blank" title="LinkedIn">
+            <i class="bi bi-linkedin"></i>
+          </a>
+          <a href="#" target="_blank" title="Instagram">
+            <i class="bi bi-instagram"></i>
+          </a>
+          <a href="#" target="_blank" title="Telegram">
+            <i class="bi bi-telegram"></i>
+          </a>
+          <a href="#" target="_blank" title="YouTube">
+            <i class="bi bi-youtube"></i>
+          </a>
+          <a href="#" target="_blank" title="TikTok">
+            <i class="bi bi-tiktok"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="col-lg-5" data-aos="fade-left">
+        <div class="pres-card">
+          <h3>iFerm Təlim Modeli</h3>
+
+          <div class="pres-item">
+            <i class="bi bi-bank2"></i>
+            <div>
+              <strong>Rəsmi və təqdimata uyğun struktur</strong>
+              <span>Böyük tədbirlər, rəhbərlik və investor qarşısında təqdimat üçün premium görünüş.</span>
+            </div>
+          </div>
+
+          <div class="pres-item">
+            <i class="bi bi-tractor"></i>
+            <div>
+              <strong>Fermer yönümlü praktiki yanaşma</strong>
+              <span>Texnika, servis, sifariş prosesi və səmərəli təsərrüfat idarəçiliyi.</span>
+            </div>
+          </div>
+
+          <div class="pres-item">
+            <i class="bi bi-cpu-fill"></i>
+            <div>
+              <strong>Rəqəmsal aqrar biliklər</strong>
+              <span>Fermerlərin müasir texnologiyalara uyğunlaşması üçün maarifləndirici məzmun.</span>
+            </div>
+          </div>
+
+          <div class="pres-item">
+            <i class="bi bi-graph-up-arrow"></i>
+            <div>
+              <strong>Məhsuldarlıq və inkişaf</strong>
+              <span>Daha düzgün qərar, daha az xərc və daha yüksək təsərrüfat səmərəliliyi.</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
 </section>
 
+<section class="section">
+  <div class="container">
+    <div class="section-title" data-aos="fade-up">
+      <small>Əsas istiqamətlər</small>
+      <h2>Fermerlər üçün peşəkar təlim sahələri</h2>
+      <p>
+        iFerm təlimləri fermerlərin gündəlik təsərrüfat fəaliyyətinə birbaşa təsir edən
+        əsas mövzular üzərində qurulur.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-4 col-md-6" data-aos="zoom-in">
+        <div class="premium-card">
+          <div class="premium-icon"><i class="bi bi-tools"></i></div>
+          <h4>Texnika və servis</h4>
+          <p>Kənd təsərrüfatı texnikalarının düzgün istifadəsi, texniki baxım və servis ehtiyaclarının vaxtında müəyyənləşdirilməsi.</p>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6" data-aos="zoom-in" data-aos-delay="100">
+        <div class="premium-card">
+          <div class="premium-icon"><i class="bi bi-phone-fill"></i></div>
+          <h4>Rəqəmsal sifariş</h4>
+          <p>Fermerin usta tapması, xidmət sifarişi yaratması və servis prosesini rəqəmsal formada izləməsi.</p>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6" data-aos="zoom-in" data-aos-delay="200">
+        <div class="premium-card">
+          <div class="premium-icon"><i class="bi bi-cloud-sun-fill"></i></div>
+          <h4>Aqrar qərarvermə</h4>
+          <p>Hava, sahə, məhsuldarlıq və texnika məlumatlarına əsaslanaraq daha düzgün təsərrüfat qərarlarının verilməsi.</p>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6" data-aos="zoom-in">
+        <div class="premium-card">
+          <div class="premium-icon"><i class="bi bi-shield-check"></i></div>
+          <h4>Təhlükəsiz işləmə</h4>
+          <p>Sahədə texnika ilə işləyərkən təhlükəsizlik qaydaları, risklərin azaldılması və düzgün istifadə mədəniyyəti.</p>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6" data-aos="zoom-in" data-aos-delay="100">
+        <div class="premium-card">
+          <div class="premium-icon"><i class="bi bi-bar-chart-fill"></i></div>
+          <h4>Məhsuldarlıq analizi</h4>
+          <p>Xərc, servis, məhsuldarlıq və vaxt planlaması əsasında təsərrüfatın daha effektiv idarə olunması.</p>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6" data-aos="zoom-in" data-aos-delay="200">
+        <div class="premium-card">
+          <div class="premium-icon"><i class="bi bi-award-fill"></i></div>
+          <h4>İnnovativ düşüncə</h4>
+          <p>Fermerlərin müasir aqrar texnologiyalara açıq olması və yenilikçi idarəetmə bacarıqlarının inkişafı.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-3 col-6 stat-box" data-aos="fade-up">
+        <h3>6+</h3>
+        <p>Təlim istiqaməti</p>
+      </div>
+      <div class="col-md-3 col-6 stat-box" data-aos="fade-up" data-aos-delay="100">
+        <h3>24/7</h3>
+        <p>Rəqəmsal yanaşma</p>
+      </div>
+      <div class="col-md-3 col-6 stat-box" data-aos="fade-up" data-aos-delay="200">
+        <h3>100%</h3>
+        <p>Praktiki məzmun</p>
+      </div>
+      <div class="col-md-3 col-6 stat-box" data-aos="fade-up" data-aos-delay="300">
+        <h3>iFerm</h3>
+        <p>Aqrar innovasiya</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="program" class="section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-5" data-aos="fade-right">
+        <div class="section-title text-start mb-0">
+          <small>Proqram strukturu</small>
+          <h2>Rəhbərlik qarşısında təqdimata layiq sistemli yanaşma</h2>
+          <p>
+            Təlim proqramı fermerlərin real ehtiyaclarına uyğun mərhələli formada hazırlanıb:
+            maarifləndirmə, texniki bilik, rəqəmsal istifadə və təsərrüfat inkişafı.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-lg-7" data-aos="fade-left">
+        <div class="program-panel">
+          <div class="program-step">
+            <div class="num">01</div>
+            <div>
+              <strong>Fermerin rəqəmsal maarifləndirilməsi</strong>
+              <span>iFerm platformasının məqsədi, istifadə qaydası və fermer üçün yaratdığı üstünlüklər.</span>
+            </div>
+          </div>
+
+          <div class="program-step">
+            <div class="num">02</div>
+            <div>
+              <strong>Texnika və servis bilikləri</strong>
+              <span>Texnikanın düzgün istismarı, nasazlıqların erkən aşkarlanması və servis planlaması.</span>
+            </div>
+          </div>
+
+          <div class="program-step">
+            <div class="num">03</div>
+            <div>
+              <strong>Usta seçimi və xidmət sifarişi</strong>
+              <span>Fermerin ehtiyacına uyğun ustanın tapılması, sifarişin yaradılması və prosesin izlənməsi.</span>
+            </div>
+          </div>
+
+          <div class="program-step">
+            <div class="num">04</div>
+            <div>
+              <strong>Məhsuldarlıq və təsərrüfat idarəçiliyi</strong>
+              <span>Daha az xərc, daha səmərəli texnika istifadəsi və daha yüksək məhsuldarlıq hədəfi.</span>
+            </div>
+          </div>
+
+          <div class="program-step">
+            <div class="num">05</div>
+            <div>
+              <strong>Aqrar innovasiya mədəniyyəti</strong>
+              <span>Fermerlərin gələcək texnologiyalara və rəqəmsal həllərə hazırlanması.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="social" class="social-section">
+  <div class="container">
+    <div class="section-title" data-aos="fade-up">
+      <small>Rəsmi sosial kanallar</small>
+      <h2>iFerm rəqəmsal platformalarda</h2>
+      <p>
+        iFerm-in təqdimatları, yenilikləri, tədbir xəbərləri və fermerlər üçün faydalı məlumatları
+        sosial şəbəkələr üzərindən izləyə bilərsiniz.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg col-md-4 col-6" data-aos="zoom-in">
+        <a href="https://www.linkedin.com/company/iferm" target="_blank">
+          <div class="social-card">
+            <i class="bi bi-linkedin"></i>
+            <h5>LinkedIn</h5>
+            <p>Rəsmi və peşəkar yeniliklər</p>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-lg col-md-4 col-6" data-aos="zoom-in" data-aos-delay="100">
+        <a href="#" target="_blank">
+          <div class="social-card">
+            <i class="bi bi-instagram"></i>
+            <h5>Instagram</h5>
+            <p>Tədbirlər və vizual paylaşımlar</p>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-lg col-md-4 col-6" data-aos="zoom-in" data-aos-delay="200">
+        <a href="#" target="_blank">
+          <div class="social-card">
+            <i class="bi bi-telegram"></i>
+            <h5>Telegram</h5>
+            <p>Sürətli xəbər və elanlar</p>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-lg col-md-4 col-6" data-aos="zoom-in" data-aos-delay="300">
+        <a href="#" target="_blank">
+          <div class="social-card">
+            <i class="bi bi-youtube"></i>
+            <h5>YouTube</h5>
+            <p>Təlim və təqdimat videoları</p>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-lg col-md-4 col-6" data-aos="zoom-in" data-aos-delay="400">
+        <a href="#" target="_blank">
+          <div class="social-card">
+            <i class="bi bi-tiktok"></i>
+            <h5>TikTok</h5>
+            <p>Qısa maarifləndirici kontent</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="final-cta">
+  <div class="container" data-aos="zoom-in">
+    <h2>iFerm fermerlərin gələcəyini rəqəmsallaşdırır</h2>
+    <p>
+      Bu təlim səhifəsi iFerm-in yalnız servis platforması deyil, həm də fermerlər üçün
+      bilik, texnologiya və innovasiya mərkəzi olduğunu göstərmək üçün hazırlanıb.
+    </p>
+    <a href="../../index.html#contact" class="primary-btn">
+      Əlaqə saxla <i class="bi bi-arrow-right"></i>
+    </a>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    © 2026 iFerm. Kənd təsərrüfatında rəqəmsal servis və innovasiya platforması.
+  </div>
+</footer>
+
+<script src="../vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="../vendor/aos/aos.js"></script>
+
 <script>
-  setTimeout(() => {
+  AOS.init({
+    duration: 950,
+    once: true,
+    offset: 80
+  });
+
+  const mobileToggle = document.getElementById("mobileNavToggle");
+  const navLinks = document.querySelectorAll(".navmenu a");
+  const dropdowns = document.querySelectorAll(".navmenu .dropdown");
+
+  mobileToggle?.addEventListener("click", () => {
+    document.body.classList.toggle("mobile-nav-active");
+
+    const icon = mobileToggle.querySelector("i");
+    icon.classList.toggle("bi-list");
+    icon.classList.toggle("bi-x-lg");
+  });
+
+  dropdowns.forEach(dropdown => {
+    const link = dropdown.querySelector(":scope > a");
+
+    link?.addEventListener("click", e => {
+      if (window.innerWidth <= 992) {
+        e.preventDefault();
+        dropdown.classList.toggle("active");
+      }
+    });
+  });
+
+  navLinks.forEach(link => {
+    link.addEventListener("click", () => {
+      const isDropdownMain = link.closest(".dropdown") && link.parentElement.classList.contains("dropdown");
+
+      if (window.innerWidth <= 992 && !isDropdownMain) {
+        document.body.classList.remove("mobile-nav-active");
+
+        const icon = mobileToggle?.querySelector("i");
+        icon?.classList.add("bi-list");
+        icon?.classList.remove("bi-x-lg");
+      }
+    });
+  });
+
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 992) {
+      document.body.classList.remove("mobile-nav-active");
+
+      const icon = mobileToggle?.querySelector("i");
+      icon?.classList.add("bi-list");
+      icon?.classList.remove("bi-x-lg");
+
+      dropdowns.forEach(dropdown => dropdown.classList.remove("active"));
+    }
+  });
+
+  window.addEventListener("load", () => {
     const video = document.getElementById("heroVideo2");
     const image = document.getElementById("heroImage2");
 
-    video.style.opacity = "1";
-    image.style.opacity = "0";
-  }, 3000);
+    setTimeout(() => {
+      if(video) video.style.opacity = "0.28";
+      if(image) image.style.opacity = "0";
+    }, 1400);
+  });
 </script>
- 
-<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 
 </body>
 </html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iFerm | Admin Dashboard</title>
+  <link rel="stylesheet" href="./assets/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">iF</div>
+        <div>
+          <h1>iFerm</h1>
+          <p>Admin nəzarət paneli</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a href="./admin.html" class="active">Dashboard</a>
+        <a href="#">İstifadəçilər</a>
+        <a href="#">Sorğular</a>
+        <a href="#">Analitika</a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="user-mini">
+          <div>
+            <strong id="miniUserName">Admin</strong>
+            <span id="miniUserRole">Administrator</span>
+          </div>
+          <button class="btn btn-secondary" onclick="logout()">Çıxış</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="page-title">
+          <h2>Salam, <span id="headerUserName">Admin</span></h2>
+          <p>Bütün platforma üzərində ümumi nəzarət, son istifadəçilər və əsas sistem statistikası.</p>
+        </div>
+        <div class="actions">
+          <span class="badge gold">Dashboard</span>
+          <span class="badge green">Live stats</span>
+        </div>
+      </div>
+
+      <section class="stats">
+        <div class="stat-card">
+          <div class="stat-label">Ümumi istifadəçilər</div>
+          <div class="stat-value" id="totalUsers">0</div>
+          <div class="stat-note">Platformadakı bütün hesablar</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Fermerlər</div>
+          <div class="stat-value" id="totalFarmers">0</div>
+          <div class="stat-note">Aktiv fermer profilləri</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Ustalar</div>
+          <div class="stat-value" id="totalWorkers">0</div>
+          <div class="stat-note">Aktiv usta profilləri</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Sorğular</div>
+          <div class="stat-value" id="totalOrders">0</div>
+          <div class="stat-note">Platformadakı ümumi sifariş axını</div>
+        </div>
+      </section>
+
+      <section class="content-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Sistem xülasəsi</h3>
+              <p>Əsas idarəetmə göstəriciləri</p>
+            </div>
+          </div>
+
+          <table class="table">
+            <tbody>
+              <tr><th>Admin sayı</th><td id="totalAdmins">0</td></tr>
+              <tr><th>Aktiv istifadəçi</th><td id="activeUsers">0</td></tr>
+              <tr><th>Pending sorğular</th><td id="pendingOrders">0</td></tr>
+              <tr><th>Platforma statusu</th><td>Aktiv</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Son istifadəçilər</h3>
+              <p>Qeydiyyatdan keçən son hesablar</p>
+            </div>
+          </div>
+          <div class="list" id="recentUsersList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../assets/js/app.js"></script>
+  <script>
+    (async function () {
+      const user = guardRole("admin");
+      if (!user) return;
+
+      fillUserMini(user, "Admin");
+      fillHeaderName(user);
+
+      const statsRes = await getDashboardStats();
+      if (statsRes.success) {
+        const s = statsRes.stats;
+        document.getElementById("totalUsers").textContent = s.totalUsers || 0;
+        document.getElementById("totalFarmers").textContent = s.totalFarmers || 0;
+        document.getElementById("totalWorkers").textContent = s.totalWorkers || 0;
+        document.getElementById("totalAdmins").textContent = s.totalAdmins || 0;
+        document.getElementById("activeUsers").textContent = s.activeUsers || 0;
+        document.getElementById("totalOrders").textContent = s.totalOrders || 0;
+        document.getElementById("pendingOrders").textContent = s.pendingOrders || 0;
+      }
+
+      const recentRes = await getRecentUsers();
+      const list = document.getElementById("recentUsersList");
+
+      if (!recentRes.success || !recentRes.users.length) {
+        list.innerHTML = `<div class="empty">Hələ qeydiyyat məlumatı yoxdur.</div>`;
+        return;
+      }
+
+      list.innerHTML = recentRes.users.map(item => `
+        <div class="user-card">
+          <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px;">
+            <h4>${item.fullName || "-"}</h4>
+            <span class="badge green">${item.role || "-"}</span>
+          </div>
+          <div class="user-meta">
+            <div><strong>Email:</strong> ${item.email || "-"}</div>
+            <div><strong>Telefon:</strong> ${item.phone || "-"}</div>
+            <div><strong>Region:</strong> ${item.region || "-"}</div>
+            <div><strong>Tarix:</strong> ${item.createdAt || "-"}</div>
+          </div>
+        </div>
+      `).join("");
+    })();
+  </script>
+</body>
+</html>

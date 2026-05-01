@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iFerm Login</title>
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, sans-serif;
+    }
+
+    body{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(135deg,#07110c,#0d1f16,#123524);
+      color:#fff;
+    }
+
+    .login-box{
+      width:100%;
+      max-width:420px;
+      background:rgba(255,255,255,0.08);
+      border:1px solid rgba(255,255,255,0.12);
+      backdrop-filter:blur(14px);
+      border-radius:22px;
+      padding:30px;
+      box-shadow:0 20px 60px rgba(0,0,0,0.35);
+    }
+
+    .logo{
+      font-size:32px;
+      font-weight:700;
+      text-align:center;
+      margin-bottom:10px;
+      color:#7CFF9E;
+    }
+
+    .subtitle{
+      text-align:center;
+      color:#cfe7d8;
+      margin-bottom:24px;
+      font-size:14px;
+    }
+
+    .input-group{
+      margin-bottom:16px;
+    }
+
+    .input-group label{
+      display:block;
+      margin-bottom:7px;
+      font-size:14px;
+      color:#d7f7df;
+    }
+
+    .input-group input,
+    .input-group select{
+      width:100%;
+      padding:14px;
+      border:none;
+      outline:none;
+      border-radius:14px;
+      background:rgba(255,255,255,0.09);
+      color:#fff;
+      font-size:15px;
+    }
+
+    .input-group select option{
+      color:#000;
+    }
+
+    .btn{
+      width:100%;
+      padding:14px;
+      border:none;
+      border-radius:14px;
+      cursor:pointer;
+      background:linear-gradient(135deg,#49d17d,#2fb15f);
+      color:#07110c;
+      font-size:16px;
+      font-weight:700;
+      transition:.25s ease;
+      margin-top:8px;
+    }
+
+    .btn:hover{
+      transform:translateY(-2px);
+      box-shadow:0 14px 30px rgba(73,209,125,.35);
+    }
+
+    .message{
+      margin-top:16px;
+      font-size:14px;
+      text-align:center;
+      min-height:20px;
+    }
+
+    .success{ color:#86ffb0; }
+    .error{ color:#ff8e8e; }
+
+    .bottom-link{
+      margin-top:18px;
+      text-align:center;
+      font-size:14px;
+      color:#d6eadb;
+    }
+
+    .bottom-link a{
+      color:#7CFF9E;
+      text-decoration:none;
+      font-weight:700;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-box">
+    <div class="logo">iFerm</div>
+    <div class="subtitle">Fermer • Usta • Admin giriş paneli</div>
+
+    <form id="loginForm">
+      <div class="input-group">
+        <label for="login">Email və ya telefon</label>
+        <input type="text" id="login" placeholder="Email və ya telefon daxil et" required />
+      </div>
+
+      <div class="input-group">
+        <label for="password">Şifrə</label>
+        <input type="password" id="password" placeholder="Şifrənizi daxil edin" required />
+      </div>
+
+      <div class="input-group">
+        <label for="role">Rol seçin</label>
+        <select id="role" required>
+          <option value="">Rol seçin</option>
+          <option value="farmer">Fermer</option>
+          <option value="worker">Usta</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn">Daxil ol</button>
+    </form>
+
+    <div id="message" class="message"></div>
+
+    <div class="bottom-link">
+      Hesabın yoxdur? <a href="./src/components/pages/register.html">Qeydiyyatdan keç</a>
+    </div>
+  </div>
+
+  <script>
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxrA2M0mNZ-i-l3rnra5ANRPxA_YqVeMYYr4FMokdWfaMRkSEsY4f7hnZmDx5dlpclCKw/exec";
+
+    function setCurrentUser(user) {
+      localStorage.setItem("ifermCurrentUser", JSON.stringify(user));
+    }
+
+    function redirectByRole(role) {
+      if (role === "farmer") {
+        window.location.href = "./src/components/pages/farmer.html";
+      } else if (role === "worker") {
+        window.location.href = "./src/components/pages/worker.html";
+      } else if (role === "admin") {
+        window.location.href = "./src/components/pages/admin.html";
+      } else {
+        window.location.href = "./index.html";
+      }
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      const message = document.getElementById("message");
+      message.className = "message";
+      message.textContent = "Yoxlanılır...";
+
+      const login = document.getElementById("login").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const role = document.getElementById("role").value;
+
+      const url =
+        `${WEB_APP_URL}?action=login&login=${encodeURIComponent(login)}&password=${encodeURIComponent(password)}&role=${encodeURIComponent(role)}`;
+
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.success) {
+          setCurrentUser(data.user);
+          message.classList.add("success");
+          message.textContent = "Giriş uğurludur. Yönləndirilirsiniz...";
+          setTimeout(() => redirectByRole(data.user.role), 700);
+        } else {
+          message.classList.add("error");
+          message.textContent = data.message || "Giriş alınmadı";
+        }
+      } catch (error) {
+        message.classList.add("error");
+        message.textContent = "Xəta baş verdi: " + error.message;
+      }
+    });
+  </script>
+</body>
+</html>

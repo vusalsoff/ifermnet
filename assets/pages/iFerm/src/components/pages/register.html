@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iFerm Register</title>
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, sans-serif;
+    }
+
+    body{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(135deg,#07110c,#0d1f16,#123524);
+      color:#fff;
+      padding:20px;
+    }
+
+    .register-box{
+      width:100%;
+      max-width:520px;
+      background:rgba(255,255,255,0.08);
+      border:1px solid rgba(255,255,255,0.12);
+      backdrop-filter:blur(14px);
+      border-radius:22px;
+      padding:30px;
+      box-shadow:0 20px 60px rgba(0,0,0,0.35);
+    }
+
+    .logo{
+      font-size:32px;
+      font-weight:700;
+      text-align:center;
+      margin-bottom:10px;
+      color:#7CFF9E;
+    }
+
+    .subtitle{
+      text-align:center;
+      color:#cfe7d8;
+      margin-bottom:24px;
+      font-size:14px;
+    }
+
+    .input-group{
+      margin-bottom:16px;
+    }
+
+    .input-group label{
+      display:block;
+      margin-bottom:7px;
+      font-size:14px;
+      color:#d7f7df;
+    }
+
+    .input-group input,
+    .input-group select,
+    .input-group textarea{
+      width:100%;
+      padding:14px;
+      border:none;
+      outline:none;
+      border-radius:14px;
+      background:rgba(255,255,255,0.09);
+      color:#fff;
+      font-size:15px;
+    }
+
+    .input-group input::placeholder,
+    .input-group textarea::placeholder{
+      color:#d6eadb;
+    }
+
+    .input-group select option{
+      color:#000;
+    }
+
+    .input-group textarea{
+      min-height:100px;
+      resize:vertical;
+    }
+
+    .btn{
+      width:100%;
+      padding:14px;
+      border:none;
+      border-radius:14px;
+      cursor:pointer;
+      background:linear-gradient(135deg,#49d17d,#2fb15f);
+      color:#07110c;
+      font-size:16px;
+      font-weight:700;
+      transition:.25s ease;
+      margin-top:8px;
+    }
+
+    .btn:hover{
+      transform:translateY(-2px);
+      box-shadow:0 14px 30px rgba(73,209,125,.35);
+    }
+
+    .message{
+      margin-top:16px;
+      font-size:14px;
+      text-align:center;
+      min-height:20px;
+      white-space:pre-wrap;
+      word-break:break-word;
+    }
+
+    .success{ color:#86ffb0; }
+    .error{ color:#ff8e8e; }
+
+    .bottom-link{
+      margin-top:18px;
+      text-align:center;
+      font-size:14px;
+      color:#d6eadb;
+    }
+
+    .bottom-link a{
+      color:#7CFF9E;
+      text-decoration:none;
+      font-weight:700;
+    }
+  </style>
+</head>
+<body>
+  <div class="register-box">
+    <div class="logo">iFerm</div>
+    <div class="subtitle">Fermer • Usta • Admin qeydiyyat paneli</div>
+
+    <form id="registerForm">
+      <div class="input-group">
+        <label for="fullName">Ad soyad</label>
+        <input type="text" id="fullName" placeholder="Ad soyad daxil edin" required>
+      </div>
+
+      <div class="input-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="Email daxil edin" required>
+      </div>
+
+      <div class="input-group">
+        <label for="phone">Telefon</label>
+        <input type="text" id="phone" placeholder="Telefon nömrəsi daxil edin" required>
+      </div>
+
+      <div class="input-group">
+        <label for="password">Şifrə</label>
+        <input type="password" id="password" placeholder="Şifrənizi daxil edin" required>
+      </div>
+
+      <div class="input-group">
+        <label for="role">Rol seçin</label>
+        <select id="role" required>
+          <option value="">Rol seçin</option>
+          <option value="farmer">Farmer</option>
+          <option value="worker">Worker</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label for="region">Region</label>
+        <input type="text" id="region" placeholder="Region daxil edin">
+      </div>
+
+      <div class="input-group">
+        <label for="city">Şəhər</label>
+        <input type="text" id="city" placeholder="Şəhər daxil edin">
+      </div>
+
+      <div class="input-group">
+        <label for="village">Kənd</label>
+        <input type="text" id="village" placeholder="Kənd daxil edin">
+      </div>
+
+      <div class="input-group">
+        <label for="address">Ünvan</label>
+        <input type="text" id="address" placeholder="Ünvan daxil edin">
+      </div>
+
+      <div class="input-group">
+        <label for="about">Haqqında</label>
+        <textarea id="about" placeholder="Özünüz haqqında qısa məlumat"></textarea>
+      </div>
+
+      <button type="submit" class="btn">Qeydiyyatdan keç</button>
+    </form>
+
+    <div id="result" class="message"></div>
+
+    <div class="bottom-link">
+      Hesabın var? <a href="./admin.html">Daxil ol</a>
+    </div>
+  </div>
+
+  <script>
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxrA2M0mNZ-i-l3rnra5ANRPxA_YqVeMYYr4FMokdWfaMRkSEsY4f7hnZmDx5dlpclCKw/exec";
+
+    document.getElementById("registerForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      const result = document.getElementById("result");
+      result.className = "message";
+      result.textContent = "Qeydiyyat yoxlanılır...";
+
+      const formData = new URLSearchParams();
+      formData.append("action", "register");
+      formData.append("fullName", document.getElementById("fullName").value.trim());
+      formData.append("email", document.getElementById("email").value.trim());
+      formData.append("phone", document.getElementById("phone").value.trim());
+      formData.append("password", document.getElementById("password").value.trim());
+      formData.append("role", document.getElementById("role").value);
+      formData.append("region", document.getElementById("region").value.trim());
+      formData.append("city", document.getElementById("city").value.trim());
+      formData.append("village", document.getElementById("village").value.trim());
+      formData.append("address", document.getElementById("address").value.trim());
+      formData.append("about", document.getElementById("about").value.trim());
+
+      try {
+        const response = await fetch(WEB_APP_URL, {
+          method: "POST",
+          body: formData
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          result.classList.add("success");
+          result.textContent = data.message || "Qeydiyyat uğurla tamamlandı.";
+          document.getElementById("registerForm").reset();
+        } else {
+          result.classList.add("error");
+          result.textContent = data.message || "Qeydiyyat alınmadı.";
+        }
+      } catch (error) {
+        result.classList.add("error");
+        result.textContent = "Xəta: " + error.message;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,474 +1,965 @@
 <!DOCTYPE html>
 <html lang="az">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>iFerm - Azərbaycan Hava Proqnozu</title>
-  <meta name="description" content="Azərbaycan üzrə şəhər və rayonlar üçün hava proqnozu.">
-  <meta name="keywords" content="iFerm, hava proqnozu, Azərbaycan, Bakı, Gəncə, Şəki">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iFerm | Premium Hava Proqnozu</title>
 
-  <link href="../img/favicon.png" rel="icon">
-  <link href="../img/apple-touch-icon.png" rel="apple-touch-icon">
+  <link href="../img/favicon.png" rel="icon" />
+  <link href="../img/apple-touch-icon.png" rel="apple-touch-icon" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Raleway:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <link href="../vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-  <link href="../vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
-  <link href="../vendor/aos/aos.css" rel="stylesheet">
-  <link href="../vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
-  <link href="../vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="../css/main.css">
+  <link href="../vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="../vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/main.css" />
+<style>
+  :root{
+  --bg:#050b12;
+  --panel:#ffffff;
+  --text:#f5fbff;
+  --darkText:#102018;
+  --muted:#66756d;
+  --cyan:#32d6ff;
+  --blue:#306cff;
+  --green:#20e49b;
+  --greenDark:#0f5f3d;
+  --lime:#d7ff6a;
+  --danger:#ff5d7a;
+  --line:rgba(15,95,61,.14);
+  --shadow:0 30px 90px rgba(13,35,23,.16);
+  --radius:32px;
+  --header-offset:112px;
+}
 
-  <style>
-    :root {
-      --bg-1: #ffffff;
-      --card: #ffffff;
-      --card-border: #e7edf5;
-      --text: #0f172a;
-      --muted: #64748b;
-      --accent: #3fa34d;
-      --accent-2: #78c850;
-      --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
-      --radius: 24px;
-      --header-offset: 108px;
-    }
+*{
+  box-sizing:border-box;
+}
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+html{
+  scroll-behavior:smooth;
+}
 
-    html {
-      scroll-behavior: smooth;
-    }
+body{
+  min-height:100vh;
+  font-family:"Manrope",sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(circle at 14% 8%, rgba(48,108,255,.22), transparent 28%),
+    radial-gradient(circle at 85% 12%, rgba(32,228,155,.18), transparent 30%),
+    radial-gradient(circle at 50% 90%, rgba(50,214,255,.12), transparent 35%),
+    linear-gradient(180deg,#040810 0%,#07111d 46%,#050b12 100%);
+  overflow-x:hidden;
+}
 
-    body {
-      min-height: 100vh;
-      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg-1);
-      color: var(--text);
-      overflow-x: hidden;
-    }
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:-1;
+  background-image:
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size:46px 46px;
+  mask-image:linear-gradient(to bottom,#000,transparent 76%);
+}
 
-    .starter-page-page {
-      padding-top: var(--header-offset);
-    }
+body.loading-active{
+  overflow:hidden;
+}
 
-    .app {
-      width: min(1100px, calc(100% - 24px));
-      margin: 0 auto;
-      padding-bottom: 32px;
-    }
+.starter-page-page{
+  padding-top:var(--header-offset);
+}
 
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
-    }
+/* Header */
+#header{
+  background:rgba(5,11,18,.82)!important;
+  backdrop-filter:blur(22px);
+  border-bottom:1px solid rgba(255,255,255,.10);
+}
 
-    .brand h1 {
-      margin: 0;
-      font-size: clamp(28px, 4vw, 42px);
-      line-height: 1.05;
-      letter-spacing: -0.03em;
-    }
+.logo .sitename{
+  font-family:"Space Grotesk",sans-serif;
+  font-weight:700;
+  letter-spacing:-.04em;
+}
 
-    .search-wrap {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      width: 100%;
-      max-width: 520px;
-      justify-content: flex-end;
-    }
+#header .navmenu > ul > li > a,
+#header .navmenu > ul > li > a span{
+  color:#ffffff!important;
+}
 
-    .search-wrap input {
-      flex: 1 1 260px;
-      min-width: 0;
-      border: 1px solid var(--card-border);
-      background: #ffffff;
-      color: var(--text);
-      padding: 14px 16px;
-      border-radius: 14px;
-      outline: none;
-      font-size: 15px;
-    }
+#header .navmenu .dropdown ul{
+  background:#ffffff!important;
+  border-radius:14px;
+  box-shadow:0 18px 50px rgba(0,0,0,.18);
+}
 
-    .search-wrap input:focus {
-      border-color: rgba(63, 163, 77, 0.45);
-      box-shadow: 0 0 0 4px rgba(63, 163, 77, 0.08);
-    }
+#header .navmenu .dropdown ul a,
+#header .navmenu .dropdown ul li a,
+#header .navmenu .dropdown ul a span{
+  color:var(--darkText)!important;
+}
 
-    .search-wrap button {
-      border: 0;
-      cursor: pointer;
-      padding: 14px 18px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 15px;
-      transition: transform 0.2s ease, opacity 0.2s ease;
-      white-space: nowrap;
-    }
+#header .navmenu .dropdown ul a:hover{
+  color:#0f7a50!important;
+  background:#f2f7f4!important;
+}
 
-    .search-wrap button:hover {
-      transform: translateY(-1px);
-      opacity: 0.95;
-    }
+.mobile-nav-active .navmenu,
+.mobile-nav-active .navmenu ul{
+  background:#ffffff!important;
+}
 
-    .hero-w {
-      
-      display: grid;
-      grid-template-columns: 1.4fr 0.9fr;
-      gap: 20px;
-    }
+.mobile-nav-active .navmenu a,
+.mobile-nav-active .navmenu a span{
+  color:var(--darkText)!important;
+}
 
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-    }
+.mobile-nav-toggle{
+  color:#ffffff!important;
+}
 
-    .main-card {
-      padding: 26px;
-      position: relative;
-      overflow: hidden;
-    }
+.cta-btn{
+  color:#ffffff!important;
+}
 
-    .main-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 22px;
-    }
+/* Preloader */
+.weather-preloader{
+  position:fixed;
+  inset:0;
+  z-index:999999;
+  display:grid;
+  place-items:center;
+  background:
+    radial-gradient(circle at 24% 20%, rgba(50,214,255,.22), transparent 30%),
+    radial-gradient(circle at 78% 78%, rgba(32,228,155,.18), transparent 30%),
+    linear-gradient(135deg,#03070d,#071421 55%,#03070d);
+  transition:.55s ease;
+}
 
-    .location {
-      font-size: 15px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
+.weather-preloader.hide{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
 
-    .status {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 12px;
-      border: 1px solid var(--card-border);
-      border-radius: 999px;
-      background: #f8fbff;
-      color: #334155;
-      font-size: 14px;
-      flex-wrap: wrap;
-    }
+.loader-card{
+  width:min(420px,calc(100% - 36px));
+  min-height:330px;
+  border-radius:38px;
+  background:rgba(255,255,255,.075);
+  border:1px solid rgba(255,255,255,.15);
+  box-shadow:0 40px 120px rgba(0,0,0,.42);
+  backdrop-filter:blur(24px);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+  position:relative;
+}
 
-    .temp-row {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      flex-wrap: wrap;
-    }
+.loader-card::before,
+.loader-card::after{
+  content:"";
+  position:absolute;
+  border-radius:50%;
+}
 
-    .weather-icon {
-      font-size: 72px;
-      line-height: 1;
-    }
+.loader-card::before{
+  width:240px;
+  height:240px;
+  top:-90px;
+  right:-90px;
+  background:radial-gradient(circle,rgba(50,214,255,.28),transparent 65%);
+  animation:floatOrb 4s ease-in-out infinite alternate;
+}
 
-    .temp-box h2 {
-      margin: 0;
-      font-size: clamp(52px, 10vw, 84px);
-      line-height: 0.95;
-      letter-spacing: -0.06em;
-    }
+.loader-card::after{
+  width:220px;
+  height:220px;
+  left:-90px;
+  bottom:-90px;
+  background:radial-gradient(circle,rgba(32,228,155,.24),transparent 65%);
+  animation:floatOrb 4.5s ease-in-out infinite alternate-reverse;
+}
 
-    .temp-box p {
-      margin: 10px 0 0;
-      font-size: 18px;
-      color: var(--muted);
-    }
+.loader-ring{
+  width:172px;
+  height:172px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  position:relative;
+  z-index:2;
+  margin-bottom:24px;
+}
 
-    .meta-grid {
-      margin-top: 26px;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-    }
+.loader-ring::before,
+.loader-ring::after{
+  content:"";
+  position:absolute;
+  border-radius:50%;
+  border:3px solid transparent;
+}
 
-    .meta-item {
-      background: #f8fafc;
-      border: 1px solid #e9eef5;
-      border-radius: 18px;
-      padding: 16px;
-      min-width: 0;
-    }
+.loader-ring::before{
+  inset:0;
+  border-top-color:var(--cyan);
+  border-right-color:var(--green);
+  animation:spin 1.05s linear infinite;
+}
 
-    .meta-item span {
-      display: block;
-      color: var(--muted);
-      font-size: 13px;
-      margin-bottom: 8px;
-    }
+.loader-ring::after{
+  inset:17px;
+  border-left-color:var(--blue);
+  border-bottom-color:var(--lime);
+  animation:spinReverse 1.45s linear infinite;
+}
 
-    .meta-item strong {
-      font-size: 18px;
-      font-weight: 700;
-      word-break: break-word;
-    }
+.loader-logo{
+  width:96px;
+  height:96px;
+  border-radius:30px;
+  display:grid;
+  place-items:center;
+  font-family:"Space Grotesk",sans-serif;
+  font-weight:700;
+  font-size:2.1rem;
+  color:#fff;
+  background:linear-gradient(135deg,var(--blue),var(--cyan),var(--green));
+  box-shadow:0 24px 60px rgba(50,214,255,.28);
+  animation:pulse 1.5s ease-in-out infinite;
+}
 
-    .side-card {
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      height: 100%;
-    }
+.loader-title{
+  position:relative;
+  z-index:2;
+  font-family:"Space Grotesk",sans-serif;
+  font-size:1.35rem;
+  font-weight:700;
+  letter-spacing:-.04em;
+  color:#ffffff;
+}
 
-    .side-card h3,
-    .forecast h3 {
-      margin: 0;
-      font-size: 20px;
-      letter-spacing: -0.02em;
-    }
+.loader-subtitle{
+  position:relative;
+  z-index:2;
+  color:#9eb0c2;
+  font-weight:700;
+  margin-top:8px;
+  text-align:center;
+}
 
-    .mini-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 14px;
-      align-items: center;
-      padding: 14px 0;
-      border-bottom: 1px solid #eef2f7;
-      flex-wrap: wrap;
-    }
+.loader-progress{
+  position:relative;
+  z-index:2;
+  width:210px;
+  height:8px;
+  overflow:hidden;
+  border-radius:999px;
+  background:rgba(255,255,255,.12);
+  margin-top:20px;
+}
 
-    .mini-row:last-child {
-      border-bottom: 0;
-    }
+.loader-progress span{
+  display:block;
+  width:44%;
+  height:100%;
+  border-radius:inherit;
+  background:linear-gradient(90deg,var(--blue),var(--cyan),var(--green));
+  animation:progress 1.2s ease-in-out infinite;
+}
 
-    .mini-row small {
-      display: block;
-      color: var(--muted);
-      font-size: 12px;
-      margin-bottom: 4px;
-    }
+@keyframes spin{
+  to{transform:rotate(360deg)}
+}
 
-    .mini-row strong {
-      font-size: 18px;
-    }
+@keyframes spinReverse{
+  to{transform:rotate(-360deg)}
+}
 
-    .forecast {
-      margin-top: 20px;
-      padding: 22px;
-    }
+@keyframes pulse{
+  50%{transform:scale(1.07)}
+}
 
-    .forecast-grid {
-      margin-top: 18px;
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-    }
+@keyframes progress{
+  0%{transform:translateX(-130%)}
+  100%{transform:translateX(260%)}
+}
 
-    .forecast-card {
-      background: #f8fafc;
-      border: 1px solid #e9eef5;
-      border-radius: 18px;
-      padding: 18px 16px;
-      text-align: center;
-      transition: transform 0.25s ease, border-color 0.25s ease;
-    }
+@keyframes floatOrb{
+  to{transform:scale(1.15) translate(18px,-14px)}
+}
 
-    .forecast-card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(63, 163, 77, 0.35);
-    }
+/* Page */
+.app{
+  width:min(1240px,calc(100% - 28px));
+  margin:0 auto;
+  padding-bottom:54px;
+}
 
-    .forecast-card .icon {
-      font-size: 34px;
-      margin: 10px 0;
-    }
+.weather-shell{
+  display:grid;
+  gap:24px;
+}
 
-    .forecast-card .label {
-      color: var(--muted);
-      font-size: 14px;
-      word-break: break-word;
-    }
+.weather-hero{
+  position:relative;
+  overflow:hidden;
+  min-height:360px;
+  border-radius:42px;
+  padding:62px;
+  background:
+    linear-gradient(120deg,rgba(3,8,16,.92),rgba(10,26,42,.76)),
+    url("https://images.unsplash.com/photo-1534088568595-a066f410bcda?auto=format&fit=crop&w=1900&q=90") center/cover;
+  box-shadow:0 30px 90px rgba(0,0,0,.38);
+  isolation:isolate;
+}
 
-    .forecast-card .value {
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      margin-top: 8px;
-    }
+.weather-hero::before{
+  content:"";
+  position:absolute;
+  inset:18px;
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:30px;
+  pointer-events:none;
+}
 
-    .forecast-card .wind {
-      margin-top: 8px;
-      color: var(--muted);
-      font-size: 14px;
-    }
+.weather-hero::after{
+  content:"";
+  position:absolute;
+  width:560px;
+  height:560px;
+  right:-210px;
+  top:-210px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(50,214,255,.32),rgba(32,228,155,.10),transparent 62%);
+  z-index:-1;
+  animation:heroGlow 7s ease-in-out infinite alternate;
+}
 
-    .footer-note {
-      margin-top: 14px;
-      color: var(--muted);
-      font-size: 13px;
-      text-align: right;
-    }
+@keyframes heroGlow{
+  to{
+    transform:scale(1.14) translate(-24px,20px);
+    opacity:.9;
+  }
+}
 
-    .loading,
-    .error {
-      margin-top: 18px;
-      padding: 14px 16px;
-      border-radius: 14px;
-      font-size: 14px;
-    }
+.hero-content{
+  position:relative;
+  z-index:2;
+  max-width:800px;
+}
 
-    .loading {
-      background: #eef7ff;
-      border: 1px solid #cfe7ff;
-      color: #1e3a5f;
-    }
+.kicker{
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  width:fit-content;
+  padding:10px 16px;
+  border-radius:999px;
+  background:rgba(255,255,255,.10);
+  border:1px solid rgba(255,255,255,.14);
+  color:#d9fbff;
+  font-size:.82rem;
+  font-weight:800;
+  letter-spacing:.11em;
+  text-transform:uppercase;
+  margin-bottom:18px;
+}
 
-    .error {
-      background: #fff1f2;
-      border: 1px solid #fecdd3;
-      color: #be123c;
-      display: none;
-    }
+.weather-hero h1{
+  font-family:"Space Grotesk",sans-serif;
+  margin:0 0 16px;
+  font-size:clamp(2.7rem,5.5vw,5.2rem);
+  line-height:.94;
+  letter-spacing:-.08em;
+  color:#ffffff;
+}
 
-    @media (max-width: 1199.98px) {
-      :root {
-        --header-offset: 92px;
-      }
+.weather-hero p{
+  margin:0;
+  max-width:740px;
+  color:rgba(245,251,255,.78);
+  font-size:1.08rem;
+  line-height:1.75;
+  font-weight:600;
+}
 
-      .search-wrap {
-        max-width: 100%;
-        justify-content: flex-start;
-      }
-    }
+/* Search */
+.search-panel{
+  position:relative;
+  z-index:5;
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:14px;
+  margin:-56px 34px 0;
+  padding:16px;
+  border-radius:30px;
+  background:rgba(7,17,29,.78);
+  border:1px solid rgba(255,255,255,.13);
+  box-shadow:0 28px 90px rgba(0,0,0,.28);
+  backdrop-filter:blur(22px);
+}
 
-    @media (max-width: 991.98px) {
-      .hero-w {
-        grid-template-columns: 1fr;
-      }
+.search-field{
+  position:relative;
+}
 
-      .forecast-grid,
-      .meta-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
+.search-field i{
+  position:absolute;
+  left:19px;
+  top:50%;
+  transform:translateY(-50%);
+  color:var(--cyan);
+  font-size:1.15rem;
+}
 
-    @media (max-width: 767.98px) {
-      :root {
-        --header-offset: 84px;
-      }
+.search-field input{
+  width:100%;
+  height:66px;
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:21px;
+  padding:0 18px 0 52px;
+  outline:none;
+  color:#ffffff!important;
+  background:rgba(255,255,255,.08)!important;
+  font-weight:800;
+  transition:.3s ease;
+}
 
-      .topbar {
-        align-items: stretch;
-      }
+.search-field input::placeholder{
+  color:rgba(245,251,255,.45);
+}
 
-      .search-wrap {
-        flex-direction: column;
-      }
+.search-field input:focus{
+  border-color:rgba(50,214,255,.70);
+  box-shadow:0 0 0 5px rgba(50,214,255,.12);
+}
 
-      .search-wrap button,
-      .search-wrap input {
-        width: 100%;
-      }
-    }
+.search-panel button{
+  height:66px;
+  border:0;
+  border-radius:21px;
+  padding:0 30px;
+  color:#041018;
+  font-weight:900;
+  background:linear-gradient(135deg,var(--cyan),var(--green),var(--lime));
+  box-shadow:0 18px 42px rgba(50,214,255,.22);
+  transition:.3s ease;
+}
 
-    @media (max-width: 560px) {
-      .starter-page-page {
-        padding-top: 78px;
-      }
+.search-panel button:hover{
+  transform:translateY(-3px);
+  box-shadow:0 26px 56px rgba(50,214,255,.30);
+}
 
-      .app {
-        width: min(100% - 16px, 1100px);
-      }
+.search-panel button:disabled{
+  opacity:.6;
+  cursor:not-allowed;
+}
 
-      .main-card,
-      .side-card,
-      .forecast {
-        padding: 18px;
-      }
+/* Alerts */
+.loading,
+.error{
+  margin:0 34px;
+  padding:15px 17px;
+  border-radius:20px;
+  font-size:14px;
+  font-weight:800;
+}
 
-      .forecast-grid,
-      .meta-grid {
-        grid-template-columns: 1fr;
-      }
+.loading{
+  display:none;
+  color:#d9fbff;
+  background:rgba(50,214,255,.10);
+  border:1px solid rgba(50,214,255,.24);
+}
 
-      .weather-icon {
-        font-size: 54px;
-      }
+.error{
+  display:none;
+  color:#ffd9df;
+  background:rgba(255,93,122,.12);
+  border:1px solid rgba(255,93,122,.28);
+}
 
-      .forecast-card .value {
-        font-size: 24px;
-      }
+/* Dashboard */
+.dashboard{
+  display:grid;
+  grid-template-columns:1.38fr .82fr;
+  gap:24px;
+}
 
-      .status {
-        font-size: 13px;
-      }
-    }
-  </style>
+/* IMPORTANT: White cards + dark readable text */
+.panel{
+  background:rgba(255,255,255,.96);
+  border:1px solid rgba(15,95,61,.14);
+  border-radius:var(--radius);
+  box-shadow:0 30px 90px rgba(13,35,23,.16);
+  backdrop-filter:blur(20px);
+}
+
+.main-card{
+  position:relative;
+  overflow:hidden;
+  padding:34px;
+}
+
+.main-card::before{
+  content:"";
+  position:absolute;
+  width:340px;
+  height:340px;
+  right:-150px;
+  top:-150px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(50,214,255,.14),transparent 66%);
+}
+
+.main-card::after{
+  content:"";
+  position:absolute;
+  width:300px;
+  height:300px;
+  left:-140px;
+  bottom:-150px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(32,228,155,.10),transparent 68%);
+}
+
+.main-head{
+  position:relative;
+  z-index:2;
+  display:flex;
+  justify-content:space-between;
+  gap:16px;
+  margin-bottom:28px;
+}
+
+.location{
+  font-family:"Space Grotesk",sans-serif;
+  color:#102018!important;
+  font-size:1.35rem;
+  font-weight:700;
+  letter-spacing:-.04em;
+}
+
+.status{
+  display:inline-flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+  margin-top:9px;
+  padding:9px 14px;
+  border-radius:999px;
+  color:#66756d!important;
+  background:rgba(15,95,61,.08)!important;
+  border:1px solid rgba(15,95,61,.16)!important;
+  font-size:.9rem;
+  font-weight:800;
+}
+
+.temp-row{
+  position:relative;
+  z-index:2;
+  display:flex;
+  align-items:center;
+  gap:26px;
+  flex-wrap:wrap;
+}
+
+.weather-icon{
+  width:136px;
+  height:136px;
+  display:grid;
+  place-items:center;
+  border-radius:36px;
+  font-size:4.7rem;
+  background:linear-gradient(135deg,#ffffff,#eef4ed)!important;
+  border:1px solid rgba(15,95,61,.14)!important;
+  box-shadow:0 20px 60px rgba(13,35,23,.10);
+}
+
+.temp-box h2{
+  font-family:"Space Grotesk",sans-serif;
+  margin:0;
+  color:#102018!important;
+  font-size:clamp(4.5rem,9vw,7.4rem);
+  line-height:.86;
+  letter-spacing:-.09em;
+  font-weight:700;
+}
+
+.temp-box p{
+  margin:15px 0 0;
+  color:#66756d!important;
+  font-size:1.12rem;
+  font-weight:800;
+}
+
+.meta-grid{
+  position:relative;
+  z-index:2;
+  margin-top:34px;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+}
+
+.info-box,
+.mini-box,
+.forecast-card,
+.day-card{
+  background:linear-gradient(180deg,#ffffff,#f7faf6)!important;
+  border:1px solid rgba(15,95,61,.14)!important;
+  transition:.3s ease;
+}
+
+.info-box{
+  padding:17px;
+  border-radius:22px;
+}
+
+.info-box:hover,
+.mini-box:hover,
+.forecast-card:hover,
+.day-card:hover{
+  transform:translateY(-5px);
+  border-color:rgba(50,214,255,.38)!important;
+  box-shadow:0 18px 44px rgba(13,35,23,.10);
+}
+
+.info-box span,
+.mini-box small{
+  display:block;
+  color:#66756d!important;
+  font-size:.8rem;
+  font-weight:800;
+  margin-bottom:8px;
+}
+
+.info-box strong,
+.mini-box strong{
+  color:#102018!important;
+  font-size:1.12rem;
+  font-weight:900;
+}
+
+/* Side */
+.side-card{
+  padding:30px;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+
+.card-title{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+
+.card-title h3,
+.forecast h3,
+.daily h3{
+  font-family:"Space Grotesk",sans-serif;
+  margin:0;
+  color:#102018!important;
+  font-size:1.42rem;
+  font-weight:700;
+  letter-spacing:-.045em;
+}
+
+.card-title span{
+  width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  border-radius:16px;
+  color:#041018;
+  background:linear-gradient(135deg,var(--cyan),var(--green));
+}
+
+.mini-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+
+.mini-box{
+  padding:17px;
+  border-radius:22px;
+}
+
+/* Forecast */
+.forecast,
+.daily{
+  padding:30px;
+}
+
+.forecast-grid{
+  margin-top:18px;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px;
+}
+
+.forecast-card{
+  position:relative;
+  overflow:hidden;
+  text-align:center;
+  padding:22px 16px;
+  border-radius:24px;
+}
+
+.forecast-card .label{
+  color:#66756d!important;
+  font-size:.86rem;
+  font-weight:850;
+}
+
+.forecast-card .icon{
+  font-size:2.45rem;
+  margin:10px 0;
+}
+
+.forecast-card .value{
+  font-family:"Space Grotesk",sans-serif;
+  color:#102018!important;
+  font-size:2.08rem;
+  font-weight:700;
+  letter-spacing:-.055em;
+  margin-top:8px;
+}
+
+.forecast-card .wind{
+  color:#66756d!important;
+  font-size:.87rem;
+  font-weight:800;
+  margin-top:8px;
+}
+
+.daily-grid{
+  margin-top:18px;
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  gap:12px;
+}
+
+.day-card{
+  padding:17px 12px;
+  border-radius:22px;
+  text-align:center;
+}
+
+.day-card .day{
+  color:#0f5f3d!important;
+  font-weight:900;
+  font-size:.9rem;
+}
+
+.day-card .dicon{
+  font-size:2.05rem;
+  margin:8px 0;
+}
+
+.day-card .temps{
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  font-weight:900;
+}
+
+.day-card .max{
+  color:#102018!important;
+}
+
+.day-card .min{
+  color:#66756d!important;
+}
+
+.footer-note{
+  margin-top:16px;
+  color:#66756d!important;
+  font-size:.82rem;
+  font-weight:750;
+  text-align:right;
+}
+
+/* General white-area bug fixes */
+input,
+select,
+textarea{
+  color:#102018;
+}
+
+.dropdown ul,
+.dropdown-menu{
+  background:#ffffff!important;
+}
+
+.dropdown ul a,
+.dropdown-menu a{
+  color:#102018!important;
+}
+
+/* Responsive */
+@media(max-width:1199.98px){
+  :root{
+    --header-offset:96px;
+  }
+
+  .dashboard{
+    grid-template-columns:1fr;
+  }
+}
+
+@media(max-width:991.98px){
+  .forecast-grid,
+  .meta-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .daily-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+}
+
+@media(max-width:767.98px){
+  :root{
+    --header-offset:86px;
+  }
+
+  .weather-hero{
+    padding:46px 24px;
+    border-radius:30px;
+  }
+
+  .search-panel{
+    grid-template-columns:1fr;
+    margin:-44px 12px 0;
+  }
+
+  .search-panel button{
+    width:100%;
+  }
+}
+
+@media(max-width:560px){
+  .app{
+    width:min(100% - 16px,1240px);
+  }
+
+  .weather-hero h1{
+    font-size:2.3rem;
+  }
+
+  .main-card,
+  .side-card,
+  .forecast,
+  .daily{
+    padding:20px;
+  }
+
+  .forecast-grid,
+  .meta-grid,
+  .mini-row,
+  .daily-grid{
+    grid-template-columns:1fr;
+  }
+
+  .weather-icon{
+    width:96px;
+    height:96px;
+    font-size:3.3rem;
+    border-radius:26px;
+  }
+
+  .temp-box h2{
+    font-size:4.2rem;
+  }
+
+  .loading,
+  .error{
+    margin-left:12px;
+    margin-right:12px;
+  }
+}
+</style>
 </head>
 
-<body class="starter-page-page">
+<body class="starter-page-page loading-active">
+
+<div id="weatherPreloader" class="weather-preloader">
+  <div class="loader-card">
+    <div class="loader-ring">
+      <div class="loader-logo">iF</div>
+    </div>
+    <div class="loader-title">iFerm Weather</div>
+    <div class="loader-subtitle">Real hava məlumatları hazırlanır...</div>
+    <div class="loader-progress"><span></span></div>
+  </div>
+</div>
+
 <header style="background-color: rgba(21, 34, 45, 0.6)" id="header" class="header d-flex align-items-center fixed-top">
-    <div class="container-fluid container-xl position-relative d-flex align-items-center">
+  <div class="container-fluid container-xl position-relative d-flex align-items-center">
+    <a href="../../index.html" class="logo d-flex align-items-center me-auto">
+      <h1 class="sitename"><span style="color:#32d6ff;">i</span><span style="color:white;">Ferm</span></h1>
+    </a>
 
-      <a href="../../index.html" class="logo d-flex align-items-center me-auto">
-     
-        <h1 class="sitename"><span style="color:green;">i</span><span style="color:white;">Ferm</span></h1>
-      </a>
- <nav id="navmenu" class="navmenu">
-  <ul>
-    <li><a href="../../index.html#">Ana səhifə</a></li>
-    <li><a href="../../index.html#about">Haqqımızda</a></li>
-    <li><a href="../../index.html#services">Xidmətlər</a></li>
-          <li><a href="../pages/blog-page.html">Xəbərlər</a></li>
-
-    <li class="dropdown"><a href="../../index.html#"><span>Kateqoriyalar</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+    <nav id="navmenu" class="navmenu">
       <ul>
-        <li><a target="_blank" href="../pages/weather.html">Hava Prognozu</a></li>
-        <li><a target="_blank" href="https://priorleasing.az/az/kataloq/kt-texnikasi">Kənd təsərrüfatı texnikaları</a></li>
-        <li><a target="_blank" href="https://agrotam.az/">Ehtiyat hissələri</a></li>
-        <li><a href="../pages/farmerLesson.html">Fermerlər üçün təlimlər</a></li>
+        <li><a href="../../index.html#">Ana səhifə</a></li>
+        <li><a href="../../index.html#about">Haqqımızda</a></li>
+        <li><a href="../../index.html#services">Xidmətlər</a></li>
+        <li><a href="../pages/blog-page.html">Xəbərlər</a></li>
+        <li class="dropdown"><a href="#"><span>Kateqoriyalar</span> <i class="bi bi-chevron-down toggle-dropdown"></i></a>
+          <ul>
+            <li><a target="_blank" href="../pages/weather.html">Hava Proqnozu</a></li>
+            <li><a target="_blank" href="https://priorleasing.az/az/kataloq/kt-texnikasi">Kənd təsərrüfatı texnikaları</a></li>
+            <li><a target="_blank" href="https://agrotam.az/">Ehtiyat hissələri</a></li>
+            <li><a href="../pages/farmerLesson.html">Fermerlər üçün təlimlər</a></li>
+          </ul>
+        </li>
+        <li><a href="../../index.html#contact">Əlaqə</a></li>
       </ul>
-    </li>
-    <li><a href="../../index.html#contact">Əlaqə</a></li>
-  </ul>
-  <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
-</nav>
+      <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+    </nav>
 
+    <a class="cta-btn" target="_blank" href="../pages/iFerm/system/login.html">Daxil ol</a>
+  </div>
+</header>
 
-     <a class="cta-btn" target="_blank" href="../pages/iFerm/system/login.html">Daxil ol</a>
-
-    </div>
-  </header>
-
-
-  <main class="app">
-    <div class="topbar">
-      <div class="brand">
-        <h1>Azərbaycan üzrə hava</h1>
+<main class="app">
+  <div class="weather-shell">
+    <section class="weather-hero">
+      <div class="hero-content">
+        <span class="kicker"><i class="bi bi-radar"></i> iFerm Meteo Command</span>
+        <h1>Azərbaycan üzrə real hava monitorinqi</h1>
+        <p>Fermerlər üçün temperatur, külək, rütubət, görünürlük, UV indeksi və 7 günlük hava proqnozu.</p>
       </div>
+    </section>
 
-      <div class="search-wrap">
-        <input id="cityInput" type="text" placeholder="Şəhər və ya rayon yazın... məsələn: Bakı, Gəncə, Şəki" value="Bakı" autocomplete="off">
-        <button id="searchBtn" type="button">Axtar</button>
+    <section class="search-panel">
+      <div class="search-field">
+        <i class="bi bi-search"></i>
+        <input id="cityInput" type="text" placeholder="Şəhər və ya rayon yazın: Şuşa, Bakı, Gəncə..." value="Bakı" autocomplete="off" />
       </div>
-    </div>
+      <button id="searchBtn" type="button">Proqnozu göstər</button>
+    </section>
 
-    <div id="loading" class="loading">Məlumatlar yüklənir...</div>
+    <div id="loading" class="loading">Məlumatlar yenilənir...</div>
     <div id="error" class="error"></div>
 
-    <div class="hero-w">
-      <section class="panel main-card">
+    <section class="dashboard">
+      <div class="panel main-card">
         <div class="main-head">
           <div>
             <div class="location" id="locationText">Bakı, Azərbaycan</div>
@@ -485,536 +976,355 @@
         </div>
 
         <div class="meta-grid">
-          <div class="meta-item">
-            <span>Hiss edilir</span>
-            <strong id="feelsLike">--°C</strong>
-          </div>
-          <div class="meta-item">
-            <span>Külək</span>
-            <strong id="wind">--</strong>
-          </div>
-          <div class="meta-item">
-            <span>Nisbi rütubət</span>
-            <strong id="humidity">--%</strong>
-          </div>
-          <div class="meta-item">
-            <span>Atmosfer təzyiqi</span>
-            <strong id="pressure">-- hPa</strong>
-          </div>
-          <div class="meta-item">
-            <span>Gün çıxır</span>
-            <strong id="sunrise">--:--</strong>
-          </div>
-          <div class="meta-item">
-            <span>Gün batır</span>
-            <strong id="sunset">--:--</strong>
-          </div>
+          <div class="info-box"><span>Hiss edilir</span><strong id="feelsLike">--°C</strong></div>
+          <div class="info-box"><span>Külək</span><strong id="wind">--</strong></div>
+          <div class="info-box"><span>Nisbi rütubət</span><strong id="humidity">--%</strong></div>
+          <div class="info-box"><span>Atmosfer təzyiqi</span><strong id="pressure">-- hPa</strong></div>
+          <div class="info-box"><span>Gün çıxır</span><strong id="sunrise">--:--</strong></div>
+          <div class="info-box"><span>Gün batır</span><strong id="sunset">--:--</strong></div>
         </div>
-      </section>
+      </div>
 
       <aside class="panel side-card">
-        <h3>Bu günün xülasəsi</h3>
-
-        <div class="mini-row">
-          <div>
-            <small>Minimum</small>
-            <strong id="minTemp">--°C</strong>
-          </div>
-          <div>
-            <small>Maksimum</small>
-            <strong id="maxTemp">--°C</strong>
-          </div>
+        <div class="card-title">
+          <h3>Bu günün xülasəsi</h3>
+          <span><i class="bi bi-activity"></i></span>
         </div>
 
         <div class="mini-row">
-          <div>
-            <small>Yağıntı ehtimalı</small>
-            <strong id="precipitation">--%</strong>
-          </div>
-          <div>
-            <small>UV indeksi</small>
-            <strong id="uvIndex">--</strong>
-          </div>
+          <div class="mini-box"><small>Minimum</small><strong id="minTemp">--°C</strong></div>
+          <div class="mini-box"><small>Maksimum</small><strong id="maxTemp">--°C</strong></div>
         </div>
 
         <div class="mini-row">
-          <div>
-            <small>Görünürlük</small>
-            <strong id="visibility">-- km</strong>
-          </div>
+          <div class="mini-box"><small>Yağıntı ehtimalı</small><strong id="precipitation">--%</strong></div>
+          <div class="mini-box"><small>UV indeksi</small><strong id="uvIndex">--</strong></div>
+        </div>
+
+        <div class="mini-row">
+          <div class="mini-box"><small>Görünürlük</small><strong id="visibility">-- km</strong></div>
+          <div class="mini-box"><small>Mənbə</small><strong>Open-Meteo</strong></div>
         </div>
       </aside>
-    </div>
+    </section>
 
     <section class="panel forecast">
       <h3>Günün hissələrinə görə proqnoz</h3>
       <div class="forecast-grid" id="forecastGrid"></div>
-      <div class="footer-note">Məlumatlar Open-Meteo API üzərindən yenilənir.</div>
+      <div class="footer-note">Real məlumatlar Open-Meteo API üzərindən yenilənir.</div>
     </section>
-  </main>
 
-  <footer id="footer" class="footer dark-background">
-    <div class="container footer-top">
-      <div class="row gy-4">
-        <div class="col-lg-4 col-md-6 footer-about">
-          <a href="index.html" class="logo d-flex align-items-center">
-            <span class="sitename">iFerm</span>
-          </a>
-          <div class="footer-contact pt-3">
-            <p>Bakı şəhəri, Azərbaycan</p>
-            <p>Qarabağ Region Mərkəzi</p>
-            <p class="mt-3"><strong>Telefon:</strong> <span>+994 50 123 45 67</span></p>
-            <p><strong>Email:</strong> <span>info@iferm.az</span></p>
-          </div>
-          <div class="social-links d-flex mt-4">
-            <a href="#"><i class="bi bi-facebook"></i></a>
-            <a href="#"><i class="bi bi-instagram"></i></a>
-            <a href="#"><i class="bi bi-telegram"></i></a>
-            <a href="#"><i class="bi bi-linkedin"></i></a>
-          </div>
-        </div>
+    <section class="panel daily">
+      <h3>7 günlük proqnoz</h3>
+      <div class="daily-grid" id="dailyGrid"></div>
+    </section>
+  </div>
+</main>
 
-        <div class="col-lg-2 col-md-3 footer-links">
-          <h4>Faydalı keçidlər</h4>
-          <ul>
-            <li><i class="bi bi-chevron-right"></i> <a href="./index.html">Ana səhifə</a></li>
-            <li><i class="bi bi-chevron-right"></i> <a href="./index.html#about">Haqqımızda</a></li>
-            <li><i class="bi bi-chevron-right"></i> <a href="./index.html#services">Xidmətlər</a></li>
-            <li><i class="bi bi-chevron-right"></i> <a href="./index.html#portfolio">Layihələr</a></li>
-            <li><i class="bi bi-chevron-right"></i> <a href="./index.html#contact">Əlaqə</a></li>
-          </ul>
-        </div>
+<script>
+const els = {
+  preloader: document.getElementById("weatherPreloader"),
+  loading: document.getElementById("loading"),
+  error: document.getElementById("error"),
+  cityInput: document.getElementById("cityInput"),
+  searchBtn: document.getElementById("searchBtn"),
+  locationText: document.getElementById("locationText"),
+  currentTime: document.getElementById("currentTime"),
+  statusText: document.getElementById("statusText"),
+  mainIcon: document.getElementById("mainIcon"),
+  mainTemp: document.getElementById("mainTemp"),
+  mainDesc: document.getElementById("mainDesc"),
+  feelsLike: document.getElementById("feelsLike"),
+  wind: document.getElementById("wind"),
+  humidity: document.getElementById("humidity"),
+  pressure: document.getElementById("pressure"),
+  sunrise: document.getElementById("sunrise"),
+  sunset: document.getElementById("sunset"),
+  minTemp: document.getElementById("minTemp"),
+  maxTemp: document.getElementById("maxTemp"),
+  precipitation: document.getElementById("precipitation"),
+  uvIndex: document.getElementById("uvIndex"),
+  visibility: document.getElementById("visibility"),
+  forecastGrid: document.getElementById("forecastGrid"),
+  dailyGrid: document.getElementById("dailyGrid")
+};
 
-        <div class="col-lg-2 col-md-3 footer-links">
-          <h4>Xidmətlərimiz</h4>
-          <ul>
-            <li><i class="bi bi-chevron-right"></i> <a href="#">Texnika təmir xidməti</a></li>
-            <li><i class="bi bi-chevron-right"></i> <a href="#">Fermerlər üçün analitika</a></li>
-            <li><i class="bi bi-chevron-right"></i> <a href="#">Onlayn satış platforması</a></li>
-            <li><i class="bi bi-chevron-right"></i> <a href="#">Smart ferma həlləri</a></li>
-            <li><i class="bi bi-chevron-right"></i> <a href="#">Usta şəbəkəsi</a></li>
-          </ul>
-        </div>
+const weatherMap = {
+  0:{text:"Açıq",icon:"☀️"},1:{text:"Əsasən açıq",icon:"🌤️"},2:{text:"Qismən buludlu",icon:"⛅"},3:{text:"Buludlu",icon:"☁️"},
+  45:{text:"Duman",icon:"🌫️"},48:{text:"Sıx qırovlu duman",icon:"🌫️"},
+  51:{text:"Zəif çiskin",icon:"🌦️"},53:{text:"Çiskin",icon:"🌦️"},55:{text:"Güclü çiskin",icon:"🌧️"},
+  61:{text:"Zəif yağış",icon:"🌦️"},63:{text:"Yağış",icon:"🌧️"},65:{text:"Güclü yağış",icon:"⛈️"},
+  71:{text:"Zəif qar",icon:"🌨️"},73:{text:"Qar",icon:"🌨️"},75:{text:"Güclü qar",icon:"❄️"},
+  80:{text:"Zəif leysan",icon:"🌦️"},81:{text:"Leysan",icon:"🌧️"},82:{text:"Güclü leysan",icon:"⛈️"},
+  95:{text:"Tufan",icon:"⛈️"},96:{text:"Dolu ilə tufan",icon:"⛈️"},99:{text:"Güclü dolulu tufan",icon:"⛈️"}
+};
 
-        <div class="col-lg-4 col-md-12 footer-newsletter">
-          <h4>Yeniliklərə abunə ol</h4>
-          <p>Ən son yeniliklərdən, endirimlərdən və fermer xəbərlərindən ilk sən xəbərdar ol.</p>
-          <form action="forms/newsletter.php" method="post" class="php-email-form">
-            <div class="newsletter-form">
-              <input type="email" name="email" placeholder="Email ünvanınızı daxil edin" required>
-              <input type="submit" value="Abunə ol">
-            </div>
-            <div class="loading">Göndərilir...</div>
-            <div class="error-message"></div>
-            <div class="sent-message">Abunəliyiniz uğurla təsdiqləndi. Təşəkkür edirik!</div>
-          </form>
-        </div>
+const fixedPlaces = {
+  baki:{name:"Bakı",admin1:"Bakı",latitude:40.4093,longitude:49.8671,country_code:"AZ"},
+  baku:{name:"Bakı",admin1:"Bakı",latitude:40.4093,longitude:49.8671,country_code:"AZ"},
+  gence:{name:"Gəncə",admin1:"Gəncə",latitude:40.6828,longitude:46.3606,country_code:"AZ"},
+  ganja:{name:"Gəncə",admin1:"Gəncə",latitude:40.6828,longitude:46.3606,country_code:"AZ"},
+  susa:{name:"Şuşa",admin1:"Şuşa",latitude:39.7589,longitude:46.7492,country_code:"AZ"},
+  shusha:{name:"Şuşa",admin1:"Şuşa",latitude:39.7589,longitude:46.7492,country_code:"AZ"},
+  seki:{name:"Şəki",admin1:"Şəki",latitude:41.1919,longitude:47.1706,country_code:"AZ"},
+  sheki:{name:"Şəki",admin1:"Şəki",latitude:41.1919,longitude:47.1706,country_code:"AZ"},
+  sumqayit:{name:"Sumqayıt",admin1:"Sumqayıt",latitude:40.5897,longitude:49.6686,country_code:"AZ"},
+  sumgayit:{name:"Sumqayıt",admin1:"Sumqayıt",latitude:40.5897,longitude:49.6686,country_code:"AZ"},
+  lenkeran:{name:"Lənkəran",admin1:"Lənkəran",latitude:38.7543,longitude:48.8506,country_code:"AZ"},
+  lankaran:{name:"Lənkəran",admin1:"Lənkəran",latitude:38.7543,longitude:48.8506,country_code:"AZ"},
+  quba:{name:"Quba",admin1:"Quba",latitude:41.3611,longitude:48.5134,country_code:"AZ"},
+  qusar:{name:"Qusar",admin1:"Qusar",latitude:41.4275,longitude:48.4302,country_code:"AZ"},
+  mingecevir:{name:"Mingəçevir",admin1:"Mingəçevir",latitude:40.7700,longitude:47.0490,country_code:"AZ"},
+  celilabad:{name:"Cəlilabad",admin1:"Cəlilabad",latitude:39.2096,longitude:48.4919,country_code:"AZ"},
+  shamkir:{name:"Şəmkir",admin1:"Şəmkir",latitude:40.8298,longitude:46.0178,country_code:"AZ"},
+  semkir:{name:"Şəmkir",admin1:"Şəmkir",latitude:40.8298,longitude:46.0178,country_code:"AZ"},
+  sirvan:{name:"Şirvan",admin1:"Şirvan",latitude:39.9378,longitude:48.9290,country_code:"AZ"},
+  shirvan:{name:"Şirvan",admin1:"Şirvan",latitude:39.9378,longitude:48.9290,country_code:"AZ"},
+  xankendi:{name:"Xankəndi",admin1:"Xankəndi",latitude:39.8177,longitude:46.7528,country_code:"AZ"},
+  khankendi:{name:"Xankəndi",admin1:"Xankəndi",latitude:39.8177,longitude:46.7528,country_code:"AZ"}
+};
+
+function pad(v){return String(v).padStart(2,"0")}
+
+function hidePreloader(){
+  if(!els.preloader) return;
+  els.preloader.classList.add("hide");
+  document.body.classList.remove("loading-active");
+  setTimeout(()=>els.preloader?.remove(),650);
+}
+
+function showError(message){
+  els.error.style.display="block";
+  els.error.textContent=message;
+}
+
+function clearError(){
+  els.error.style.display="none";
+  els.error.textContent="";
+}
+
+function normalizeAzerbaijaniText(text=""){
+  return text.trim().toLocaleLowerCase("az-AZ")
+    .replace(/[’']/g,"").replace(/-/g," ").replace(/\s+/g," ")
+    .replace(/ə/g,"e").replace(/ı/g,"i").replace(/ö/g,"o").replace(/ü/g,"u")
+    .replace(/ğ/g,"g").replace(/ş/g,"s").replace(/ç/g,"c").replace(/x/g,"kh");
+}
+
+function cityVariants(city){
+  const original=city.trim();
+  const normalized=normalizeAzerbaijaniText(original);
+  const compact=normalized.replace(/\s+/g,"");
+  const alt1=normalized.replace(/q/g,"k");
+  const alt2=normalized.replace(/k/g,"q");
+  const alt3=normalized.replace(/kh/g,"x");
+  return [...new Set([original,normalized,compact,alt1,alt2,alt3])].filter(Boolean);
+}
+
+async function geocodeCity(city){
+  const key=normalizeAzerbaijaniText(city).replace(/\s+/g,"");
+  if(fixedPlaces[key]) return fixedPlaces[key];
+
+  const variants=cityVariants(city);
+
+  for(const name of variants){
+    const url=`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=30&language=az&format=json`;
+    const res=await fetch(url);
+    if(!res.ok) continue;
+
+    const data=await res.json();
+    if(!data.results?.length) continue;
+
+    const azResults=data.results.filter(item=>item.country_code==="AZ");
+    if(!azResults.length) continue;
+
+    const exact=azResults.find(item=>normalizeAzerbaijaniText(item.name)===normalizeAzerbaijaniText(city));
+    return exact || azResults[0];
+  }
+
+  throw new Error("Azərbaycan üzrə uyğun şəhər və ya rayon tapılmadı.");
+}
+
+async function fetchWeather(lat,lon,timezone="auto"){
+  const params=new URLSearchParams({
+    latitude:lat,
+    longitude:lon,
+    timezone,
+    forecast_days:"7",
+    current:[
+      "temperature_2m","relative_humidity_2m","apparent_temperature",
+      "pressure_msl","weather_code","wind_speed_10m","wind_direction_10m"
+    ].join(","),
+    hourly:[
+      "temperature_2m","weather_code","wind_speed_10m",
+      "precipitation_probability","visibility","uv_index"
+    ].join(","),
+    daily:[
+      "weather_code","sunrise","sunset","temperature_2m_max","temperature_2m_min"
+    ].join(",")
+  });
+
+  const res=await fetch(`https://api.open-meteo.com/v1/forecast?${params.toString()}`);
+  if(!res.ok) throw new Error("Hava məlumatı alınmadı.");
+  return res.json();
+}
+
+function formatTime(value){
+  if(!value) return "--:--";
+  const d=new Date(value);
+  if(Number.isNaN(d.getTime())) return "--:--";
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function formatLocalTime(timezone){
+  try{
+    return new Intl.DateTimeFormat("az-AZ",{hour:"2-digit",minute:"2-digit",timeZone:timezone || "Asia/Baku"}).format(new Date());
+  }catch{
+    return "--:--";
+  }
+}
+
+function getWeatherInfo(code){
+  return weatherMap[code] || {text:"Naməlum hava",icon:"🌍"};
+}
+
+function nearestHourIndex(times){
+  const now=new Date();
+  let bestIndex=0;
+  let bestDiff=Infinity;
+
+  times.forEach((time,i)=>{
+    const diff=Math.abs(new Date(time).getTime()-now.getTime());
+    if(diff<bestDiff){
+      bestDiff=diff;
+      bestIndex=i;
+    }
+  });
+
+  return bestIndex;
+}
+
+function renderDayParts(hourly,startIndex){
+  const parts=[
+    {label:"Səhər",hour:8},
+    {label:"Günorta",hour:14},
+    {label:"Axşam",hour:19},
+    {label:"Gecə",hour:23}
+  ];
+
+  els.forecastGrid.innerHTML="";
+  const baseTime=hourly.time[startIndex] || hourly.time[0];
+  const datePrefix=baseTime.split("T")[0];
+
+  parts.forEach(part=>{
+    const target=`${datePrefix}T${pad(part.hour)}:00`;
+    let index=hourly.time.indexOf(target);
+    if(index===-1) index=startIndex;
+
+    const info=getWeatherInfo(hourly.weather_code[index]);
+    const card=document.createElement("div");
+    card.className="forecast-card";
+    card.innerHTML=`
+      <div class="label">${part.label}</div>
+      <div class="icon">${info.icon}</div>
+      <div class="label">${info.text}</div>
+      <div class="value">${Math.round(hourly.temperature_2m[index])}°C</div>
+      <div class="wind">${Math.round(hourly.wind_speed_10m[index])} km/saat</div>
+    `;
+    els.forecastGrid.appendChild(card);
+  });
+}
+
+function renderDaily(daily){
+  els.dailyGrid.innerHTML="";
+
+  daily.time.forEach((date,index)=>{
+    const d=new Date(date);
+    const dayName=new Intl.DateTimeFormat("az-AZ",{weekday:"short"}).format(d);
+    const info=getWeatherInfo(daily.weather_code[index]);
+
+    const card=document.createElement("div");
+    card.className="day-card";
+    card.innerHTML=`
+      <div class="day">${dayName}</div>
+      <div class="dicon">${info.icon}</div>
+      <div class="temps">
+        <span class="max">${Math.round(daily.temperature_2m_max[index])}°</span>
+        <span class="min">${Math.round(daily.temperature_2m_min[index])}°</span>
       </div>
-    </div>
+    `;
+    els.dailyGrid.appendChild(card);
+  });
+}
 
-    <div class="container copyright text-center mt-4">
-      <p>© <span>2026</span> <strong class="px-1 sitename">iFerm – Azerbaijan</strong> | <span>Bütün hüquqlar qorunur.</span></p>
-      <div class="credits">Dizayn və inkişaf: <a href="#">Vüsal Süleymanov</a></div>
-    </div>
-  </footer>
+function updateUI(place,weather){
+  const current=weather.current;
+  const daily=weather.daily;
+  const hourly=weather.hourly;
+  const info=getWeatherInfo(current.weather_code);
+  const hourIndex=nearestHourIndex(hourly.time);
+  const adminName=place.admin1 ? `${place.name}, ${place.admin1}` : `${place.name}, Azərbaycan`;
 
-  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
-  <!-- <div id="preloader"></div> -->
+  els.locationText.textContent=adminName;
+  els.currentTime.textContent=formatLocalTime(weather.timezone);
+  els.statusText.textContent=info.text;
+  els.mainIcon.textContent=info.icon;
+  els.mainTemp.textContent=`${Math.round(current.temperature_2m)}°C`;
+  els.mainDesc.textContent=info.text;
+  els.feelsLike.textContent=`${Math.round(current.apparent_temperature)}°C`;
+  els.wind.textContent=`${Math.round(current.wind_speed_10m)} km/saat`;
+  els.humidity.textContent=`${Math.round(current.relative_humidity_2m)}%`;
+  els.pressure.textContent=`${Math.round(current.pressure_msl)} hPa`;
+  els.sunrise.textContent=formatTime(daily.sunrise?.[0]);
+  els.sunset.textContent=formatTime(daily.sunset?.[0]);
+  els.minTemp.textContent=`${Math.round(daily.temperature_2m_min?.[0] ?? 0)}°C`;
+  els.maxTemp.textContent=`${Math.round(daily.temperature_2m_max?.[0] ?? 0)}°C`;
+  els.precipitation.textContent=`${hourly.precipitation_probability?.[hourIndex] ?? "--"}%`;
+  els.uvIndex.textContent=hourly.uv_index?.[hourIndex] != null ? Number(hourly.uv_index[hourIndex]).toFixed(1) : "--";
+  els.visibility.textContent=hourly.visibility?.[hourIndex] != null ? `${(hourly.visibility[hourIndex]/1000).toFixed(1)} km` : "-- km";
 
-  <script src="../vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="../vendor/php-email-form/validate.js"></script>
-  <script src="../vendor/aos/aos.js"></script>
-  <script src="../vendor/glightbox/js/glightbox.min.js"></script>
-  <script src="../vendor/purecounter/purecounter_vanilla.js"></script>
-  <script src="../vendor/swiper/swiper-bundle.min.js"></script>
-  <script src="../vendor/imagesloaded/imagesloaded.pkgd.min.js"></script>
-  <script src="../vendor/isotope-layout/isotope.pkgd.min.js"></script>
+  renderDayParts(hourly,hourIndex);
+  renderDaily(daily);
+}
 
-  <script>
-    const els = {
-      loading: document.getElementById('loading'),
-      error: document.getElementById('error'),
-      cityInput: document.getElementById('cityInput'),
-      searchBtn: document.getElementById('searchBtn'),
-      locationText: document.getElementById('locationText'),
-      currentTime: document.getElementById('currentTime'),
-      statusText: document.getElementById('statusText'),
-      mainIcon: document.getElementById('mainIcon'),
-      mainTemp: document.getElementById('mainTemp'),
-      mainDesc: document.getElementById('mainDesc'),
-      feelsLike: document.getElementById('feelsLike'),
-      wind: document.getElementById('wind'),
-      humidity: document.getElementById('humidity'),
-      pressure: document.getElementById('pressure'),
-      sunrise: document.getElementById('sunrise'),
-      sunset: document.getElementById('sunset'),
-      minTemp: document.getElementById('minTemp'),
-      maxTemp: document.getElementById('maxTemp'),
-      precipitation: document.getElementById('precipitation'),
-      uvIndex: document.getElementById('uvIndex'),
-      visibility: document.getElementById('visibility'),
-      forecastGrid: document.getElementById('forecastGrid')
-    };
+async function loadWeather(city="Bakı"){
+  els.loading.style.display="block";
+  clearError();
+  els.searchBtn.disabled=true;
 
-    const weatherMap = {
-      0: { text: 'Açıq', icon: '☀️' },
-      1: { text: 'Əsasən açıq', icon: '🌤️' },
-      2: { text: 'Qismən buludlu', icon: '⛅' },
-      3: { text: 'Buludlu', icon: '☁️' },
-      45: { text: 'Duman', icon: '🌫️' },
-      48: { text: 'Sıx qırovlu duman', icon: '🌫️' },
-      51: { text: 'Zəif çiskin', icon: '🌦️' },
-      53: { text: 'Çiskin', icon: '🌦️' },
-      55: { text: 'Güclü çiskin', icon: '🌧️' },
-      56: { text: 'Donan çiskin', icon: '🌧️' },
-      57: { text: 'Güclü donan çiskin', icon: '🌧️' },
-      61: { text: 'Zəif yağış', icon: '🌦️' },
-      63: { text: 'Yağış', icon: '🌧️' },
-      65: { text: 'Güclü yağış', icon: '⛈️' },
-      66: { text: 'Donan yağış', icon: '🌧️' },
-      67: { text: 'Güclü donan yağış', icon: '🌧️' },
-      71: { text: 'Zəif qar', icon: '🌨️' },
-      73: { text: 'Qar', icon: '🌨️' },
-      75: { text: 'Güclü qar', icon: '❄️' },
-      77: { text: 'Qar dənəcikləri', icon: '❄️' },
-      80: { text: 'Zəif leysan', icon: '🌦️' },
-      81: { text: 'Leysan', icon: '🌧️' },
-      82: { text: 'Güclü leysan', icon: '⛈️' },
-      85: { text: 'Qar leysanı', icon: '🌨️' },
-      86: { text: 'Güclü qar leysanı', icon: '❄️' },
-      95: { text: 'Tufan', icon: '⛈️' },
-      96: { text: 'Dolu ilə tufan', icon: '⛈️' },
-      99: { text: 'Güclü dolulu tufan', icon: '⛈️' }
-    };
+  try{
+    const place=await geocodeCity(city);
+    const weather=await fetchWeather(place.latitude,place.longitude);
+    updateUI(place,weather);
+  }catch(err){
+    showError(err.message || "Xəta baş verdi.");
+  }finally{
+    els.loading.style.display="none";
+    els.searchBtn.disabled=false;
+    hidePreloader();
+  }
+}
 
-    function showError(message) {
-      els.error.style.display = 'block';
-      els.error.textContent = message;
-    }
+els.searchBtn.addEventListener("click",()=>{
+  const city=els.cityInput.value.trim();
+  if(city) loadWeather(city);
+});
 
-    function clearError() {
-      els.error.style.display = 'none';
-      els.error.textContent = '';
-    }
+els.cityInput.addEventListener("keydown",event=>{
+  if(event.key==="Enter"){
+    event.preventDefault();
+    const city=els.cityInput.value.trim();
+    if(city) loadWeather(city);
+  }
+});
 
-    function pad(value) {
-      return String(value).padStart(2, '0');
-    }
+window.addEventListener("load",()=>{
+  window.scrollTo({top:0,behavior:"auto"});
+  loadWeather("Bakı");
+});
+</script>
 
-    function formatTime(value) {
-      if (!value) return '--:--';
-      const d = new Date(value);
-      if (Number.isNaN(d.getTime())) return '--:--';
-      return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
+<script src="../vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="../js/main.js"></script>
 
-    function formatLocalTime(timezone) {
-      try {
-        const now = new Date();
-        return new Intl.DateTimeFormat('az-AZ', {
-          hour: '2-digit',
-          minute: '2-digit',
-          timeZone: timezone || 'Asia/Baku'
-        }).format(now);
-      } catch {
-        return formatTime(new Date());
-      }
-    }
-
-    function getWeatherInfo(code) {
-      return weatherMap[code] || { text: 'Naməlum hava', icon: '🌍' };
-    }
-
-    function normalizeAzerbaijaniText(text = '') {
-      return text
-        .trim()
-        .toLocaleLowerCase('az-AZ')
-        .replace(/[’']/g, '')
-        .replace(/-/g, ' ')
-        .replace(/\s+/g, ' ')
-        .replace(/ə/g, 'e')
-        .replace(/ı/g, 'i')
-        .replace(/ö/g, 'o')
-        .replace(/ü/g, 'u')
-        .replace(/ğ/g, 'g')
-        .replace(/ş/g, 's')
-        .replace(/ç/g, 'c')
-        .replace(/x/g, 'kh');
-    }
-
-    function cityVariants(city) {
-      const original = city.trim();
-      const normalized = normalizeAzerbaijaniText(original);
-      const compact = normalized.replace(/\s+/g, '');
-      const alt1 = normalized.replace(/q/g, 'k');
-      const alt2 = normalized.replace(/k/g, 'q');
-      const alt3 = normalized.replace(/kh/g, 'x');
-
-      const manualMap = {
-        baki: 'Bakı',
-        gence: 'Gəncə',
-        seki: 'Şəki',
-        sheki: 'Şəki',
-        samaxi: 'Şamaxı',
-        shemakhi: 'Şamaxı',
-        mingecevir: 'Mingəçevir',
-        mingacevir: 'Mingəçevir',
-        mingechavir: 'Mingəçevir',
-        lenkeran: 'Lənkəran',
-        lankaran: 'Lənkəran',
-        quba: 'Quba',
-        kuba: 'Quba',
-        qusar: 'Qusar',
-        kusar: 'Qusar',
-        sumqayit: 'Sumqayıt',
-        sumgayit: 'Sumqayıt',
-        zaqatala: 'Zaqatala',
-        balaken: 'Balakən',
-        agdam: 'Ağdam',
-        agdas: 'Ağdaş',
-        agdash: 'Ağdaş',
-        agstafa: 'Ağstafa',
-        agsu: 'Ağsu',
-        beyleqan: 'Beyləqan',
-        beylagan: 'Beyləqan',
-        bilasuvar: 'Biləsuvar',
-        cebrayil: 'Cəbrayıl',
-        celilabad: 'Cəlilabad',
-        daskesen: 'Daşkəsən',
-        dashkesen: 'Daşkəsən',
-        fuzuli: 'Füzuli',
-        gedebey: 'Gədəbəy',
-        goranboy: 'Goranboy',
-        goygol: 'Göygöl',
-        göygöl: 'Göygöl',
-        haciqabul: 'Hacıqabul',
-        imisli: 'İmişli',
-        imishli: 'İmişli',
-        ismayilli: 'İsmayıllı',
-        ismaily: 'İsmayıllı',
-        kelbecer: 'Kəlbəcər',
-        kurdemir: 'Kürdəmir',
-        qubadli: 'Qubadlı',
-        lachin: 'Laçın',
-        lerik: 'Lerik',
-        masalli: 'Masallı',
-        neftcala: 'Neftçala',
-        oguz: 'Oğuz',
-        oghuz: 'Oğuz',
-        saatli: 'Saatlı',
-        sabirabad: 'Sabirabad',
-        salyan: 'Salyan',
-        samux: 'Samux',
-        siyezen: 'Siyəzən',
-        siyazan: 'Siyəzən',
-        semkir: 'Şəmkir',
-        shamkir: 'Şəmkir',
-        sabran: 'Şabran',
-        shabran: 'Şabran',
-        sirvan: 'Şirvan',
-        shirvan: 'Şirvan',
-        shusha: 'Şuşa',
-        susa: 'Şuşa',
-        terter: 'Tərtər',
-        tovuz: 'Tovuz',
-        ucar: 'Ucar',
-        yardimli: 'Yardımlı',
-        yevlax: 'Yevlax',
-        yevlakh: 'Yevlax',
-        zengilan: 'Zəngilan',
-        zerdab: 'Zərdab',
-        xankendi: 'Xankəndi',
-        khankendi: 'Xankəndi',
-        xocali: 'Xocalı',
-        khocali: 'Xocalı',
-        xocavend: 'Xocavənd',
-        khocavend: 'Xocavənd',
-        xizi: 'Xızı',
-        khizi: 'Xızı',
-        xacmaz: 'Xaçmaz',
-        khacmaz: 'Xaçmaz'
-      };
-
-      const mapped = manualMap[compact] || manualMap[normalized];
-
-      return [...new Set([original, normalized, compact, alt1, alt2, alt3, mapped])].filter(Boolean);
-    }
-
-    async function geocodeCity(city) {
-      const variants = cityVariants(city);
-
-      for (const name of variants) {
-        const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=30&language=az&format=json`;
-        const res = await fetch(url);
-        if (!res.ok) continue;
-
-        const data = await res.json();
-        if (data.results && data.results.length) {
-          const azResults = data.results.filter(item => item.country_code === 'AZ');
-          if (!azResults.length) continue;
-
-          const exactMatch = azResults.find(item =>
-            normalizeAzerbaijaniText(item.name) === normalizeAzerbaijaniText(city)
-          );
-
-          if (exactMatch) return exactMatch;
-          return azResults[0];
-        }
-      }
-
-      throw new Error('Azərbaycan üzrə uyğun şəhər və ya rayon tapılmadı.');
-    }
-
-    async function fetchWeather(lat, lon, timezone = 'auto') {
-      const params = new URLSearchParams({
-        latitude: lat,
-        longitude: lon,
-        timezone,
-        current: [
-          'temperature_2m',
-          'relative_humidity_2m',
-          'apparent_temperature',
-          'pressure_msl',
-          'weather_code',
-          'wind_speed_10m',
-          'wind_direction_10m'
-        ].join(','),
-        hourly: [
-          'temperature_2m',
-          'weather_code',
-          'wind_speed_10m',
-          'precipitation_probability',
-          'visibility',
-          'uv_index'
-        ].join(','),
-        daily: [
-          'sunrise',
-          'sunset',
-          'temperature_2m_max',
-          'temperature_2m_min'
-        ].join(',')
-      });
-
-      const res = await fetch(`https://api.open-meteo.com/v1/forecast?${params.toString()}`);
-      if (!res.ok) throw new Error('Hava məlumatı alınmadı.');
-      return res.json();
-    }
-
-    function nearestHourIndex(times) {
-      const now = new Date();
-      let bestIndex = 0;
-      let bestDiff = Infinity;
-
-      times.forEach((t, i) => {
-        const timeValue = new Date(t).getTime();
-        const diff = Math.abs(timeValue - now.getTime());
-        if (diff < bestDiff) {
-          bestDiff = diff;
-          bestIndex = i;
-        }
-      });
-
-      return bestIndex;
-    }
-
-    function renderDayParts(hourly, startIndex) {
-      const parts = [
-        { label: 'Səhər', hour: 8 },
-        { label: 'Gün', hour: 14 },
-        { label: 'Axşam', hour: 19 },
-        { label: 'Gecə', hour: 23 }
-      ];
-
-      els.forecastGrid.innerHTML = '';
-      const baseTime = hourly.time[startIndex] || hourly.time[0];
-      const datePrefix = baseTime.split('T')[0];
-
-      parts.forEach(part => {
-        const target = `${datePrefix}T${pad(part.hour)}:00`;
-        let index = hourly.time.indexOf(target);
-        if (index === -1) index = startIndex;
-
-        const info = getWeatherInfo(hourly.weather_code[index]);
-        const card = document.createElement('div');
-        card.className = 'forecast-card';
-        card.innerHTML = `
-          <div class="label">${part.label}</div>
-          <div class="icon">${info.icon}</div>
-          <div class="label">${info.text}</div>
-          <div class="value">${Math.round(hourly.temperature_2m[index])}°C</div>
-          <div class="wind">${Math.round(hourly.wind_speed_10m[index])} km/saat</div>
-        `;
-        els.forecastGrid.appendChild(card);
-      });
-    }
-
-    function updateUI(place, weather) {
-      const current = weather.current;
-      const daily = weather.daily;
-      const hourly = weather.hourly;
-      const info = getWeatherInfo(current.weather_code);
-      const hourIndex = nearestHourIndex(hourly.time);
-      const adminName = place.admin1 ? `${place.name}, ${place.admin1}` : `${place.name}, Azərbaycan`;
-
-      els.locationText.textContent = adminName;
-      els.currentTime.textContent = formatLocalTime(weather.timezone);
-      els.statusText.textContent = info.text;
-      els.mainIcon.textContent = info.icon;
-      els.mainTemp.textContent = `${Math.round(current.temperature_2m)}°C`;
-      els.mainDesc.textContent = info.text;
-      els.feelsLike.textContent = `${Math.round(current.apparent_temperature)}°C`;
-      els.wind.textContent = `${Math.round(current.wind_speed_10m)} km/saat`;
-      els.humidity.textContent = `${Math.round(current.relative_humidity_2m)}%`;
-      els.pressure.textContent = `${Math.round(current.pressure_msl)} hPa`;
-      els.sunrise.textContent = formatTime(daily.sunrise?.[0]);
-      els.sunset.textContent = formatTime(daily.sunset?.[0]);
-      els.minTemp.textContent = `${Math.round(daily.temperature_2m_min?.[0] ?? 0)}°C`;
-      els.maxTemp.textContent = `${Math.round(daily.temperature_2m_max?.[0] ?? 0)}°C`;
-      els.precipitation.textContent = `${hourly.precipitation_probability?.[hourIndex] ?? '--'}%`;
-      els.uvIndex.textContent = hourly.uv_index?.[hourIndex] != null ? Number(hourly.uv_index[hourIndex]).toFixed(1) : '--';
-      els.visibility.textContent = hourly.visibility?.[hourIndex] != null
-        ? `${(hourly.visibility[hourIndex] / 1000).toFixed(1)} km`
-        : '-- km';
-
-      renderDayParts(hourly, hourIndex);
-    }
-
-    async function loadWeather(city = 'Bakı') {
-      els.loading.style.display = 'block';
-      clearError();
-      els.searchBtn.disabled = true;
-
-      try {
-        const place = await geocodeCity(city);
-        const weather = await fetchWeather(place.latitude, place.longitude);
-        updateUI(place, weather);
-      } catch (err) {
-        showError(err.message || 'Xəta baş verdi.');
-      } finally {
-        els.loading.style.display = 'none';
-        els.searchBtn.disabled = false;
-      }
-    }
-
-    els.searchBtn.addEventListener('click', () => {
-      const city = els.cityInput.value.trim();
-      if (city) loadWeather(city);
-    });
-
-    els.cityInput.addEventListener('keydown', e => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        const city = els.cityInput.value.trim();
-        if (city) loadWeather(city);
-      }
-    });
-
-    window.addEventListener('load', () => {
-      window.scrollTo({ top: 0, behavior: 'auto' });
-      loadWeather('Bakı');
-    });
-  </script>
-
-  
 </body>
 </html>

@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iFerm | Dashboard</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800;900&family=Noto+Sans+Display:wght@700;800;900&display=swap&subset=latin-ext" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    :root{
+      --bg:#020b06;
+      --panel:#0b1d13;
+      --card:#10291b;
+      --soft:#143522;
+      --line:rgba(255,255,255,.12);
+      --text:#f6fff8;
+      --muted:#a8b9ad;
+      --green:#22c55e;
+      --gold:#facc15;
+      --blue:#38bdf8;
+      --red:#ef4444;
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      font-family:"Noto Sans",Arial,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 15% 5%,rgba(34,197,94,.18),transparent 34%),
+        radial-gradient(circle at 85% 10%,rgba(250,204,21,.12),transparent 28%),
+        linear-gradient(135deg,#020b06,#06180f 55%,#020b06);
+      -webkit-font-smoothing:antialiased;
+    }
+
+    h1,h2,h3,h4{
+      font-family:"Noto Sans Display","Noto Sans",Arial,sans-serif;
+      letter-spacing:-.025em;
+    }
+
+    .layout{
+      display:grid;
+      grid-template-columns:280px 1fr;
+      min-height:100vh;
+    }
+
+    .sidebar{
+      position:sticky;
+      top:0;
+      height:100vh;
+      padding:24px 18px;
+      background:rgba(4,18,10,.92);
+      border-right:1px solid var(--line);
+      backdrop-filter:blur(18px);
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      margin-bottom:34px;
+    }
+
+    .logo{
+      width:52px;
+      height:52px;
+      border-radius:18px;
+      display:grid;
+      place-items:center;
+      background:linear-gradient(135deg,#86efac,#22c55e);
+      color:#052e16;
+      font-weight:900;
+      font-size:20px;
+      box-shadow:0 18px 45px rgba(34,197,94,.25);
+    }
+
+    .brand h1{
+      margin:0;
+      font-size:24px;
+    }
+
+    .brand p{
+      margin:2px 0 0;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .nav{
+      display:grid;
+      gap:10px;
+    }
+
+    .nav a{
+      text-decoration:none;
+      color:#eaffef;
+      padding:15px 16px;
+      border-radius:17px;
+      border:1px solid transparent;
+      transition:.25s;
+      font-weight:700;
+    }
+
+    .nav a:hover,.nav a.active{
+      background:rgba(255,255,255,.07);
+      border-color:var(--line);
+    }
+
+    .side-card{
+      position:absolute;
+      left:18px;
+      right:18px;
+      bottom:20px;
+      padding:18px;
+      border-radius:22px;
+      background:rgba(255,255,255,.06);
+      border:1px solid var(--line);
+    }
+
+    .side-card strong{display:block}
+    .side-card span{color:var(--muted);font-size:13px}
+
+    .main{
+      padding:26px;
+      overflow:hidden;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:18px;
+      margin-bottom:22px;
+    }
+
+    .title h2{
+      margin:0;
+      font-size:34px;
+    }
+
+    .title p{
+      margin:6px 0 0;
+      color:var(--muted);
+    }
+
+    .top-actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .badge{
+      padding:10px 14px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.07);
+      font-weight:900;
+      font-size:13px;
+    }
+
+    .badge.green{color:#86efac}
+    .badge.gold{color:#fde68a}
+    .badge.blue{color:#7dd3fc}
+
+    .hero{
+      display:grid;
+      grid-template-columns:1.4fr .8fr;
+      gap:18px;
+      margin-bottom:20px;
+    }
+
+    .hero-card,.panel,.stat-card{
+      border:1px solid var(--line);
+      background:rgba(13,31,21,.88);
+      border-radius:30px;
+      backdrop-filter:blur(18px);
+      box-shadow:0 24px 70px rgba(0,0,0,.24);
+    }
+
+    .hero-card{
+      padding:30px;
+      background:
+        linear-gradient(135deg,rgba(34,197,94,.18),rgba(250,204,21,.08)),
+        rgba(13,31,21,.9);
+    }
+
+    .hero-card h3{
+      margin:0 0 12px;
+      font-size:32px;
+    }
+
+    .hero-card p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.75;
+      max-width:850px;
+    }
+
+    .quick{
+      padding:26px;
+    }
+
+    .quick strong{
+      display:block;
+      font-size:38px;
+      color:var(--gold);
+      margin-bottom:6px;
+    }
+
+    .quick span{
+      color:var(--muted);
+    }
+
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:16px;
+      margin-bottom:20px;
+    }
+
+    .stat-card{
+      padding:22px;
+      border-radius:26px;
+    }
+
+    .stat-label{
+      color:var(--muted);
+      font-size:14px;
+      margin-bottom:12px;
+    }
+
+    .stat-value{
+      font-size:34px;
+      font-weight:900;
+      margin-bottom:8px;
+    }
+
+    .stat-note{
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:1.15fr .85fr;
+      gap:18px;
+      align-items:start;
+    }
+
+    .panel{
+      padding:20px;
+    }
+
+    .panel-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:16px;
+    }
+
+    .panel-head h3{
+      margin:0;
+      font-size:22px;
+    }
+
+    .panel-head p{
+      margin:4px 0 0;
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    #map{
+      width:100%;
+      height:620px;
+      border-radius:24px;
+      overflow:hidden;
+      border:1px solid var(--line);
+      background:#dbeafe;
+    }
+
+    .tabs{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-bottom:16px;
+    }
+
+    .tab-btn{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.07);
+      color:#fff;
+      padding:12px 14px;
+      border-radius:15px;
+      cursor:pointer;
+      font-weight:900;
+      font-family:"Noto Sans",Arial,sans-serif;
+    }
+
+    .tab-btn.active{
+      background:linear-gradient(135deg,#22c55e,#86efac);
+      color:#052e16;
+    }
+
+    .toolbar{
+      display:flex;
+      gap:10px;
+      margin-bottom:14px;
+    }
+
+    .toolbar input,.toolbar select{
+      width:100%;
+      padding:14px;
+      border-radius:16px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.07);
+      color:#fff;
+      outline:none;
+      font-family:"Noto Sans",Arial,sans-serif;
+    }
+
+    .toolbar select option{color:#111}
+
+    .list{
+      display:grid;
+      gap:14px;
+      max-height:610px;
+      overflow:auto;
+      padding-right:4px;
+    }
+
+    .card{
+      border-radius:23px;
+      padding:16px;
+      background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));
+      border:1px solid var(--line);
+      transition:.25s;
+    }
+
+    .card:hover{
+      transform:translateY(-3px);
+      border-color:rgba(34,197,94,.35);
+    }
+
+    .card-top{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:10px;
+    }
+
+    .card h4{
+      margin:0 0 5px;
+      font-size:17px;
+    }
+
+    .card p{
+      margin:0;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .meta{
+      display:grid;
+      gap:7px;
+      color:#e8fff0;
+      font-size:14px;
+      margin-top:10px;
+    }
+
+    .pill{
+      padding:7px 10px;
+      border-radius:999px;
+      font-size:12px;
+      border:1px solid var(--line);
+      white-space:nowrap;
+      font-weight:900;
+    }
+
+    .pill.farmer{color:#86efac;background:rgba(34,197,94,.13)}
+    .pill.worker{color:#7dd3fc;background:rgba(56,189,248,.13)}
+    .pill.price{color:#fde68a;background:rgba(250,204,21,.14)}
+    .pill.new{color:#7dd3fc;background:rgba(56,189,248,.13)}
+    .pill.progress{color:#fde68a;background:rgba(250,204,21,.13)}
+    .pill.done{color:#86efac;background:rgba(34,197,94,.13)}
+
+    .thumb{
+      width:100%;
+      height:145px;
+      border-radius:18px;
+      object-fit:cover;
+      margin-bottom:12px;
+      border:1px solid var(--line);
+    }
+
+    .actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:14px;
+    }
+
+    .btn{
+      border:0;
+      border-radius:14px;
+      padding:10px 12px;
+      cursor:pointer;
+      font-weight:900;
+      font-family:"Noto Sans",Arial,sans-serif;
+      background:#22c55e;
+      color:#052e16;
+    }
+
+    .btn.gold{background:#facc15;color:#1c1400}
+    .btn.dark{background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--line)}
+
+    .custom-marker-wrap{
+      background:transparent!important;
+      border:none!important;
+    }
+
+    .popup-box{color:#102016;min-width:220px}
+    .popup-box img{width:100%;height:90px;object-fit:cover;border-radius:12px;margin-bottom:8px}
+    .popup-box h4{margin:0 0 8px;color:#0f172a}
+    .popup-box p{margin:5px 0;color:#334155;font-size:13px}
+
+    @media(max-width:1200px){
+      .layout{grid-template-columns:1fr}
+      .sidebar{position:relative;height:auto}
+      .side-card{position:relative;left:auto;right:auto;bottom:auto;margin-top:24px}
+      .hero,.grid{grid-template-columns:1fr}
+      .stats{grid-template-columns:repeat(2,1fr)}
+      #map{height:500px}
+    }
+
+    @media(max-width:650px){
+      .main{padding:16px}
+      .stats{grid-template-columns:1fr}
+      .topbar{align-items:flex-start;flex-direction:column}
+      .title h2{font-size:28px}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">iF</div>
+        <div>
+          <h1>iFerm</h1>
+          <p>Ümumi idarəetmə dashboardu</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a class="active" href="#">Dashboard</a>
+        <a href="#map">Xəritə</a>
+        <a href="#listPanel">Fermerlər və ustalar</a>
+        <a href="#listPanel">Elanlar və sorğular</a>
+        <a href="#">Hesabatlar</a>
+      </nav>
+
+      <div class="side-card">
+        <strong>Admin Panel</strong>
+        <span>Fermer, usta, elan və sorğular bir yerdə</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="title">
+          <h2>iFerm Dashboard</h2>
+          <p>Fermerlər, ustalar, texnika elanları və təmir sorğularının ümumi idarəetmə mərkəzi.</p>
+        </div>
+
+        <div class="top-actions">
+          <span class="badge green">Canlı sistem</span>
+          <span class="badge gold">Azərbaycan üzrə</span>
+          <span class="badge blue">Premium dashboard</span>
+        </div>
+      </div>
+
+      <section class="hero">
+        <div class="hero-card">
+          <h3>Bütün iFerm məlumatları bir paneldə</h3>
+          <p>
+            Bu dashboardda fermerlərin elanlarını, ustaların siyahısını, xəritədə aktiv nöqtələri,
+            texnika təmiri sorğularını, region statistikasını və iş statuslarını eyni yerdən izləyə bilərsən.
+          </p>
+        </div>
+
+        <div class="hero-card quick">
+          <strong id="totalActive">0</strong>
+          <span>Ümumi aktiv istifadəçi və iş axını</span>
+        </div>
+      </section>
+
+      <section class="stats">
+        <div class="stat-card">
+          <div class="stat-label">Fermerlər</div>
+          <div class="stat-value" id="farmersCount">0</div>
+          <div class="stat-note">Sistemdə qeydiyyatlı fermerlər</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Ustalar</div>
+          <div class="stat-value" id="workersCount">0</div>
+          <div class="stat-note">Aktiv texniki xidmət ustaları</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Elan və sorğular</div>
+          <div class="stat-value" id="ordersCount">0</div>
+          <div class="stat-note">Texnika təmiri işləri</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Regionlar</div>
+          <div class="stat-value" id="regionsCount">0</div>
+          <div class="stat-note">Azərbaycan üzrə aktiv bölgələr</div>
+        </div>
+      </section>
+
+      <section class="grid">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Canlı Azərbaycan xəritəsi</h3>
+              <p>Fermerlər, ustalar, elanlar və sorğular markerlərlə göstərilir</p>
+            </div>
+          </div>
+
+          <div id="map"></div>
+        </div>
+
+        <div class="panel" id="listPanel">
+          <div class="panel-head">
+            <div>
+              <h3>İdarəetmə siyahısı</h3>
+              <p>Bütün məlumatları kateqoriyaya görə gör</p>
+            </div>
+          </div>
+
+          <div class="tabs">
+            <button class="tab-btn active" onclick="setTab('orders', this)">Elanlar/Sorğular</button>
+            <button class="tab-btn" onclick="setTab('farmers', this)">Fermerlər</button>
+            <button class="tab-btn" onclick="setTab('workers', this)">Ustalar</button>
+          </div>
+
+          <div class="toolbar">
+            <input id="searchInput" type="text" placeholder="Axtar: ad, region, texnika, telefon..." />
+            <select id="statusFilter">
+              <option value="all">Hamısı</option>
+              <option value="new">Yeni</option>
+              <option value="progress">Prosesdə</option>
+              <option value="done">Tamamlandı</option>
+            </select>
+          </div>
+
+          <div class="list" id="mainList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    let activeTab = "orders";
+    let map = null;
+    let layer = null;
+
+    const images = {
+      tractor:"https://images.unsplash.com/photo-1605338198618-d6c2c8166be1?auto=format&fit=crop&w=900&q=80",
+      combine:"https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=900&q=80",
+      pump:"https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=900&q=80",
+      generator:"https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=900&q=80",
+      field:"https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80"
+    };
+
+    const farmers = [
+      ["F001","Rəşad Məmmədov","050 345 22 10","Gəncə","Gəncə",40.6828,46.3606,"Taxıl və qarğıdalı sahəsi"],
+      ["F002","Elvin Quliyev","055 711 48 90","Bərdə","Bərdə",40.3744,47.1269,"Pambıq təsərrüfatı"],
+      ["F003","Kamran Əliyev","051 600 13 44","Şəki","Şəki",41.1919,47.1706,"Fındıq və taxıl"],
+      ["F004","Namiq Hüseynov","070 222 19 88","Lənkəran","Lənkəran",38.7543,48.8506,"Tərəvəzçilik"],
+      ["F005","Tural Abbasov","077 410 44 21","Quba","Quba",41.3611,48.5134,"Meyvəçilik"],
+      ["F006","Məhəmməd Həsənov","050 890 76 33","Şamaxı","Şamaxı",40.6314,48.6414,"Üzümçülük"],
+      ["F007","Səbuhi İsmayılov","055 430 90 11","Ağcabədi","Ağcabədi",40.0502,47.4594,"Heyvandarlıq"],
+      ["F008","Orxan Qasımov","070 505 12 12","Cəlilabad","Cəlilabad",39.2096,48.4919,"Taxılçılıq"]
+    ].map(x=>({
+      id:x[0], name:x[1], phone:x[2], region:x[3], city:x[4],
+      lat:x[5], lng:x[6], farm:x[7], role:"farmer"
+    }));
+
+    const workers = [
+      ["W001","Kamran Usta","051 200 00 01","Bakı","Bakı",40.4093,49.8671,"Traktor və kombayn təmiri","8 il","4.9"],
+      ["W002","Rövşən Usta","051 200 00 02","Gəncə","Gəncə",40.6828,46.3606,"Suvarma sistemi","6 il","4.7"],
+      ["W003","Elşad Usta","051 200 00 03","Şəki","Şəki",41.1919,47.1706,"Generator təmiri","7 il","4.8"],
+      ["W004","Tural Usta","051 200 00 04","Lənkəran","Lənkəran",38.7543,48.8506,"Elektrik işləri","5 il","4.5"],
+      ["W005","Əli Usta","051 200 00 05","Quba","Quba",41.3611,48.5134,"Nasos servisi","9 il","4.9"],
+      ["W006","Nicat Usta","051 200 00 06","Bərdə","Bərdə",40.3744,47.1269,"Hidravlika","6 il","4.6"]
+    ].map(x=>({
+      id:x[0], name:x[1], phone:x[2], region:x[3], city:x[4],
+      lat:x[5], lng:x[6], service:x[7], exp:x[8], rating:x[9], role:"worker"
+    }));
+
+    const orders = [
+      ["REQ-001","Rəşad Məmmədov","050 345 22 10","Gəncə","Gəncə",40.6828,46.3606,"Traktor mühərriki sıradan çıxıb","Belarus MTZ-82","120 AZN","new",images.tractor],
+      ["REQ-002","Elvin Quliyev","055 711 48 90","Bərdə","Bərdə",40.3744,47.1269,"Suvarma nasosu işləmir","Suvarma nasosu","80 AZN","progress",images.pump],
+      ["REQ-003","Kamran Əliyev","051 600 13 44","Şəki","Şəki",41.1919,47.1706,"Kombayn servis yoxlanışı","Claas Dominator","250 AZN","new",images.combine],
+      ["REQ-004","Namiq Hüseynov","070 222 19 88","Lənkəran","Lənkəran",38.7543,48.8506,"Generator elektrik problemi","Generator","95 AZN","new",images.generator],
+      ["REQ-005","Tural Abbasov","077 410 44 21","Quba","Quba",41.3611,48.5134,"Ot presi bağlama mexanizmi işləmir","Ot presi","140 AZN","done",images.field],
+      ["REQ-006","Məhəmməd Həsənov","050 890 76 33","Şamaxı","Şamaxı",40.6314,48.6414,"Kotan hidravlik sistemi zəifdir","Hidravlik kotan","170 AZN","progress",images.field],
+      ["REQ-007","Səbuhi İsmayılov","055 430 90 11","Ağcabədi","Ağcabədi",40.0502,47.4594,"Traktor təkəri dəyişməlidir","John Deere","110 AZN","new",images.tractor],
+      ["REQ-008","Orxan Qasımov","070 505 12 12","Cəlilabad","Cəlilabad",39.2096,48.4919,"Dərmanlama aparatı təzyiq vermir","Dərmanlama aparatı","90 AZN","done",images.field]
+    ].map(x=>({
+      id:x[0], farmer:x[1], phone:x[2], region:x[3], city:x[4],
+      lat:x[5], lng:x[6], title:x[7], machinery:x[8],
+      price:x[9], status:x[10], image:x[11]
+    }));
+
+    function statusLabel(s){
+      if(s==="progress") return "Prosesdə";
+      if(s==="done") return "Tamamlandı";
+      return "Yeni";
+    }
+
+    function markerIcon(type,status){
+      let color = "#38bdf8";
+      if(type==="farmer") color = "#22c55e";
+      if(type==="worker") color = "#facc15";
+      if(status==="done") color = "#16a34a";
+      if(status==="progress") color = "#facc15";
+
+      return L.divIcon({
+        className:"custom-marker-wrap",
+        html:`<div style="width:22px;height:22px;background:${color};border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 7px rgba(34,197,94,.18),0 10px 25px rgba(0,0,0,.35)"></div>`,
+        iconSize:[22,22],
+        iconAnchor:[11,11]
+      });
+    }
+
+    function initMap(){
+      map = L.map("map",{zoomControl:true}).setView([40.25,47.7],7);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+        maxZoom:18,
+        attribution:"&copy; OpenStreetMap"
+      }).addTo(map);
+
+      layer = L.layerGroup().addTo(map);
+    }
+
+    function drawMap(){
+      layer.clearLayers();
+      const bounds = [];
+
+      farmers.forEach(x=>{
+        const m = L.marker([x.lat,x.lng],{icon:markerIcon("farmer")}).addTo(layer);
+        m.bindPopup(`<div class="popup-box"><h4>${x.name}</h4><p><b>Fermer</b></p><p>${x.region} / ${x.city}</p><p>${x.phone}</p><p>${x.farm}</p></div>`);
+        bounds.push([x.lat,x.lng]);
+      });
+
+      workers.forEach(x=>{
+        const m = L.marker([x.lat,x.lng],{icon:markerIcon("worker")}).addTo(layer);
+        m.bindPopup(`<div class="popup-box"><h4>${x.name}</h4><p><b>Usta</b></p><p>${x.region} / ${x.city}</p><p>${x.phone}</p><p>${x.service}</p></div>`);
+        bounds.push([x.lat,x.lng]);
+      });
+
+      orders.forEach(x=>{
+        const m = L.marker([x.lat,x.lng],{icon:markerIcon("order",x.status)}).addTo(layer);
+        m.bindPopup(`<div class="popup-box"><img src="${x.image}"><h4>${x.title}</h4><p><b>Texnika:</b> ${x.machinery}</p><p><b>Qiymət:</b> ${x.price}</p><p><b>Fermer:</b> ${x.farmer}</p></div>`);
+        bounds.push([x.lat,x.lng]);
+      });
+
+      map.fitBounds(bounds,{padding:[40,40]});
+    }
+
+    function renderStats(){
+      const regions = new Set([
+        ...farmers.map(x=>x.region),
+        ...workers.map(x=>x.region),
+        ...orders.map(x=>x.region)
+      ]);
+
+      document.getElementById("farmersCount").textContent = farmers.length;
+      document.getElementById("workersCount").textContent = workers.length;
+      document.getElementById("ordersCount").textContent = orders.length;
+      document.getElementById("regionsCount").textContent = regions.size;
+      document.getElementById("totalActive").textContent = farmers.length + workers.length + orders.length;
+    }
+
+    function setTab(tab,btn){
+      activeTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      renderList();
+    }
+
+    function renderList(){
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
+      const status = document.getElementById("statusFilter").value;
+      const list = document.getElementById("mainList");
+
+      if(activeTab==="farmers"){
+        const data = farmers.filter(x => JSON.stringify(x).toLowerCase().includes(q));
+        list.innerHTML = data.map(x=>`
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <h4>${x.name}</h4>
+                <p>${x.region} / ${x.city}</p>
+              </div>
+              <span class="pill farmer">Fermer</span>
+            </div>
+            <div class="meta">
+              <div><b>Telefon:</b> ${x.phone}</div>
+              <div><b>Təsərrüfat:</b> ${x.farm}</div>
+              <div><b>Koordinat:</b> ${x.lat}, ${x.lng}</div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      if(activeTab==="workers"){
+        const data = workers.filter(x => JSON.stringify(x).toLowerCase().includes(q));
+        list.innerHTML = data.map(x=>`
+          <div class="card">
+            <div class="card-top">
+              <div>
+                <h4>${x.name}</h4>
+                <p>${x.region} / ${x.city}</p>
+              </div>
+              <span class="pill worker">Usta</span>
+            </div>
+            <div class="meta">
+              <div><b>Telefon:</b> ${x.phone}</div>
+              <div><b>Xidmət:</b> ${x.service}</div>
+              <div><b>Təcrübə:</b> ${x.exp}</div>
+              <div><b>Reytinq:</b> ${x.rating}</div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      if(activeTab==="orders"){
+        const data = orders.filter(x=>{
+          const searchOk = JSON.stringify(x).toLowerCase().includes(q);
+          const statusOk = status==="all" || x.status===status;
+          return searchOk && statusOk;
+        });
+
+        list.innerHTML = data.map(x=>`
+          <div class="card">
+            <img class="thumb" src="${x.image}" alt="${x.machinery}">
+            <div class="card-top">
+              <div>
+                <h4>${x.title}</h4>
+                <p>${x.region} / ${x.city}</p>
+              </div>
+              <div style="display:grid;gap:8px;justify-items:end">
+                <span class="pill price">${x.price}</span>
+                <span class="pill ${x.status}">${statusLabel(x.status)}</span>
+              </div>
+            </div>
+            <div class="meta">
+              <div><b>Fermer:</b> ${x.farmer}</div>
+              <div><b>Telefon:</b> ${x.phone}</div>
+              <div><b>Texnika:</b> ${x.machinery}</div>
+            </div>
+            <div class="actions">
+              <button class="btn">Əlaqə yarat</button>
+              <button class="btn gold">İşi götür</button>
+              <button class="btn dark">Detallar</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      if(!list.innerHTML.trim()){
+        list.innerHTML = `<div class="card"><p>Məlumat tapılmadı.</p></div>`;
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded",()=>{
+      initMap();
+      drawMap();
+      renderStats();
+      renderList();
+
+      document.getElementById("searchInput").addEventListener("input",renderList);
+      document.getElementById("statusFilter").addEventListener("change",renderList);
+    });
+  </script>
+</body>
+</html>

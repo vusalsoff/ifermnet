@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iFerm | Fermer Paneli</title>
+
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    #map {
+      width: 100%;
+      height: 650px;
+      border-radius: 24px;
+      overflow: hidden;
+      background: #dbeafe;
+    }
+
+    .leaflet-container {
+      width: 100%;
+      height: 100%;
+      border-radius: 24px;
+    }
+
+    .custom-marker-wrap {
+      background: transparent !important;
+      border: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">iF</div>
+        <div>
+          <h1>iFerm</h1>
+          <p>Fermer idarəetmə paneli</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a href="./farmer.html" class="active">Panel</a>
+        <a href="#">Xəritə</a>
+        <a href="#">Sorğularım</a>
+        <a href="#">Profil</a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="user-mini">
+          <div>
+            <strong id="miniUserName">Fermer</strong>
+            <span id="miniUserRole">Farmer</span>
+          </div>
+          <button class="btn btn-secondary" onclick="logout()">Çıxış</button>
+        </div>
+      </div>
+    </aside>
+
+    <div id="orderModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:9999; align-items:center; justify-content:center; padding:20px;">
+      <div style="width:100%; max-width:520px; background:#102016; border:1px solid rgba(255,255,255,.08); border-radius:24px; padding:22px; box-shadow:0 20px 60px rgba(0,0,0,.35);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <h3 style="margin:0;">Sorğu göndər</h3>
+          <button onclick="closeOrderModal()" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer;">×</button>
+        </div>
+
+        <input type="hidden" id="selectedWorkerId" />
+
+        <div style="display:grid;gap:12px;">
+          <input id="orderService" type="text" placeholder="Xidmət adı" style="padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.06);color:#fff;" />
+          <textarea id="orderNote" placeholder="Qeyd" rows="4" style="padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.06);color:#fff;resize:none;"></textarea>
+          <button onclick="submitOrder()" class="btn btn-primary">Sorğunu təsdiqlə</button>
+        </div>
+      </div>
+    </div>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="page-title">
+          <h2>Salam, <span id="headerUserName">Fermer</span></h2>
+          <p>Azərbaycan üzrə ustaları xəritədə görün, uyğun xidmətləri seçin və sifariş axınını başlayın.</p>
+        </div>
+        <div class="actions">
+          <span class="badge gold">Servis xəritəsi</span>
+          <span class="badge green">Aktiv ustalar</span>
+        </div>
+      </div>
+
+      <section class="stats">
+        <div class="stat-card">
+          <div class="stat-label">Görünən ustalar</div>
+          <div class="stat-value" id="workersCount">0</div>
+          <div class="stat-note">Sistemdə xəritəyə düşən ustalar</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Aktiv regionlar</div>
+          <div class="stat-value" id="regionsCount">0</div>
+          <div class="stat-note">Ustaların xidmət göstərdiyi bölgələr</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Uyğun servis</div>
+          <div class="stat-value" id="servicePreview">—</div>
+          <div class="stat-note">Gələn mərhələdə filtr əlavə ediləcək</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Panel statusu</div>
+          <div class="stat-value">Hazır</div>
+          <div class="stat-note">Əsas struktur aktivdir</div>
+        </div>
+      </section>
+
+      <section class="content-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Usta xəritəsi</h3>
+              <p>Aktiv ustalar xəritə üzərində</p>
+            </div>
+          </div>
+          <div class="map-wrap">
+            <div id="map"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Usta siyahısı</h3>
+              <p>Telefon və xidmət məlumatları</p>
+            </div>
+          </div>
+          <div class="list" id="peopleList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="../../assets/js/app.js"></script>
+
+  <!-- <script>
+    let currentFarmerUser = null;
+    let currentWorkers = [];
+
+    function openOrderModal(workerId) {
+      document.getElementById("selectedWorkerId").value = workerId;
+      document.getElementById("orderModal").style.display = "flex";
+    }
+
+    function closeOrderModal() {
+      document.getElementById("orderModal").style.display = "none";
+      document.getElementById("selectedWorkerId").value = "";
+      document.getElementById("orderService").value = "";
+      document.getElementById("orderNote").value = "";
+    }
+
+    async function submitOrder() {
+      if (!currentFarmerUser) return;
+
+      const workerId = document.getElementById("selectedWorkerId").value;
+      const service = document.getElementById("orderService").value.trim();
+      const note = document.getElementById("orderNote").value.trim();
+
+      if (!workerId || !service) {
+        alert("Xidmət adı mütləqdir");
+        return;
+      }
+
+      try {
+        const result = await createOrderRequest({
+          farmerId: currentFarmerUser.id,
+          workerId,
+          service,
+          note,
+          farmerLat: currentFarmerUser.latitude || "",
+          farmerLng: currentFarmerUser.longitude || "",
+          farmerRegion: currentFarmerUser.region || ""
+        });
+
+        if (result.success) {
+          alert("Sorğu uğurla göndərildi");
+          closeOrderModal();
+        } else {
+          alert(result.message || "Sorğu göndərilmədi");
+        }
+      } catch (error) {
+        console.error(error);
+        alert("Sorğu göndərilərkən xəta baş verdi");
+      }
+    }
+
+    function renderWorkersList(containerId, people) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      if (!people.length) {
+        container.innerHTML = `<div class="empty">Hələ uyğun məlumat yoxdur.</div>`;
+        return;
+      }
+
+      container.innerHTML = people.map(item => `
+        <div class="user-card">
+          <div class="user-card-top">
+            <div>
+              <h4>${item.fullName || "Usta"}</h4>
+              <span class="badge green">Usta</span>
+            </div>
+          </div>
+          <div class="user-meta">
+            <div><strong>Telefon:</strong> ${item.phone || "-"}</div>
+            <div><strong>Region:</strong> ${item.region || "-"}</div>
+            <div><strong>Şəhər:</strong> ${item.city || "-"}</div>
+            <div><strong>Xidmət:</strong> ${item.services || "-"}</div>
+            <div><strong>Təcrübə:</strong> ${item.experience || "-"}</div>
+            <div><strong>Reytinq:</strong> ${item.rating || "0"}</div>
+          </div>
+          <button class="list-action-btn" onclick="openOrderModal('${item.id}')">Sorğu göndər</button>
+        </div>
+      `).join("");
+    }
+
+    function createWorkerPopupHTML(item) {
+      return `
+        <div class="popup-box">
+          <h4>${item.fullName || "Usta"}</h4>
+          <p><strong>Telefon:</strong> ${item.phone || "-"}</p>
+          <p><strong>Region:</strong> ${item.region || "-"}</p>
+          <p><strong>Şəhər:</strong> ${item.city || "-"}</p>
+          <p><strong>Xidmətlər:</strong> ${item.services || "-"}</p>
+          <p><strong>Təcrübə:</strong> ${item.experience || "-"}</p>
+          <p><strong>Reytinq:</strong> ${item.rating || "0"}</p>
+          <button class="mini-action-btn" onclick="openOrderModal('${item.id}')">Sorğu göndər</button>
+        </div>
+      `;
+    }
+
+    function createWorkerIcon() {
+      return L.divIcon({
+        className: "custom-marker-wrap",
+        html: `
+          <div style="
+            width: 20px;
+            height: 20px;
+            background: #2563eb;
+            border: 3px solid #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 0 0 4px rgba(37,99,235,.25);
+          "></div>
+        `,
+        iconSize: [20, 20],
+        iconAnchor: [10, 10],
+        popupAnchor: [0, -10]
+      });
+    }
+
+    function getFallbackWorkers() {
+      if (typeof getDemoWorkers === "function") {
+        return getDemoWorkers();
+      }
+      return [];
+    }
+
+    async function loadFarmerWorkersMap() {
+      const user = guardRole("farmer");
+      if (!user) return;
+
+      currentFarmerUser = user;
+
+      fillUserMini(user, "Fermer");
+      fillHeaderName(user);
+
+      let people = [];
+
+      try {
+        const response = await getUsersByRole("worker");
+        const rawUsers = response && response.success ? response.users || [] : [];
+        people = typeof filterMappableUsers === "function" ? filterMappableUsers(rawUsers) : rawUsers;
+      } catch (error) {
+        console.error("Ustalar yüklənmədi:", error);
+      }
+
+      if (!people.length) {
+        people = getFallbackWorkers();
+        if (typeof filterMappableUsers === "function") {
+          people = filterMappableUsers(people);
+        }
+      }
+
+      currentWorkers = people;
+
+      document.getElementById("workersCount").textContent = people.length;
+
+      const uniqueRegions = [...new Set(people.map(x => x.region).filter(Boolean))];
+      document.getElementById("regionsCount").textContent = uniqueRegions.length;
+
+      if (people.length) {
+        document.getElementById("servicePreview").textContent = people[0].services || "Hazırdır";
+      } else {
+        document.getElementById("servicePreview").textContent = "—";
+      }
+
+      renderWorkersList("peopleList", people);
+
+      const map = initMap("map", [40.4093, 47.4021], 7);
+      if (!map) return;
+
+      const bounds = [];
+      const workerIcon = createWorkerIcon();
+
+      people.forEach(item => {
+        const point = parseLatLng(item);
+        if (!point) return;
+
+        const marker = L.marker([point.lat, point.lng], { icon: workerIcon }).addTo(map);
+        marker.bindPopup(createWorkerPopupHTML(item));
+        bounds.push([point.lat, point.lng]);
+      });
+
+      if (bounds.length) {
+        map.fitBounds(bounds, { padding: [30, 30] });
+      } else {
+        map.setView([40.4093, 47.4021], 7);
+      }
+
+      setTimeout(() => {
+        map.invalidateSize();
+      }, 300);
+    }
+
+    document.addEventListener("DOMContentLoaded", loadFarmerWorkersMap);
+  </script> -->
+
+<!-- <script>
+  let currentFarmerUser = null;
+  let currentWorkers = [];
+  let farmerMap = null;
+
+  function openOrderModal(workerId) {
+    document.getElementById("selectedWorkerId").value = workerId;
+    document.getElementById("orderModal").style.display = "flex";
+  }
+
+  function closeOrderModal() {
+    document.getElementById("orderModal").style.display = "none";
+    document.getElementById("selectedWorkerId").value = "";
+    document.getElementById("orderService").value = "";
+    document.getElementById("orderNote").value = "";
+  }
+
+  async function submitOrder() {
+    if (!currentFarmerUser) return;
+
+    const workerId = document.getElementById("selectedWorkerId").value;
+    const service = document.getElementById("orderService").value.trim();
+    const note = document.getElementById("orderNote").value.trim();
+
+    if (!workerId || !service) {
+      alert("Xidmət adı mütləqdir");
+      return;
+    }
+
+    try {
+      const result = await createOrderRequest({
+        farmerId: currentFarmerUser.id,
+        workerId,
+        service,
+        note,
+        farmerLat: currentFarmerUser.latitude || "",
+        farmerLng: currentFarmerUser.longitude || "",
+        farmerRegion: currentFarmerUser.region || ""
+      });
+
+      if (result.success) {
+        alert("Sorğu uğurla göndərildi");
+        closeOrderModal();
+      } else {
+        alert(result.message || "Sorğu göndərilmədi");
+      }
+    } catch (error) {
+      console.error(error);
+      alert("Sorğu göndərilərkən xəta baş verdi");
+    }
+  }
+
+  function normalizeSafeUser(item = {}) {
+    return {
+      id: item.id || item.userId || "",
+      fullName: item.fullName || item.name || "Usta",
+      role: (item.role || "").toLowerCase(),
+      phone: item.phone || "-",
+      region: item.region || "-",
+      city: item.city || "-",
+      services: item.services || item.service || "-",
+      experience: item.experience || "-",
+      rating: item.rating || "0",
+      about: item.about || "-",
+      latitude: Number(item.latitude ?? item.lat),
+      longitude: Number(item.longitude ?? item.lng)
+    };
+  }
+
+  function createWorkerPopupHTML(item) {
+    return `
+      <div class="popup-box">
+        <h4>${item.fullName}</h4>
+        <p><strong>Telefon:</strong> ${item.phone}</p>
+        <p><strong>Region:</strong> ${item.region}</p>
+        <p><strong>Şəhər:</strong> ${item.city}</p>
+        <p><strong>Xidmətlər:</strong> ${item.services}</p>
+        <p><strong>Təcrübə:</strong> ${item.experience}</p>
+        <p><strong>Reytinq:</strong> ${item.rating}</p>
+        <button class="mini-action-btn" onclick="openOrderModal('${item.id}')">Sorğu göndər</button>
+      </div>
+    `;
+  }
+
+  function renderWorkersList(containerId, people) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    if (!people.length) {
+      container.innerHTML = `<div class="empty">Usta tapılmadı.</div>`;
+      return;
+    }
+
+    container.innerHTML = people.map(item => `
+      <div class="user-card">
+        <div class="user-card-top">
+          <div>
+            <h4>${item.fullName}</h4>
+            <span class="badge green">Usta</span>
+          </div>
+        </div>
+        <div class="user-meta">
+          <div><strong>Telefon:</strong> ${item.phone}</div>
+          <div><strong>Region:</strong> ${item.region}</div>
+          <div><strong>Şəhər:</strong> ${item.city}</div>
+          <div><strong>Xidmət:</strong> ${item.services}</div>
+          <div><strong>Təcrübə:</strong> ${item.experience}</div>
+          <div><strong>Reytinq:</strong> ${item.rating}</div>
+        </div>
+        <button class="list-action-btn" onclick="openOrderModal('${item.id}')">Sorğu göndər</button>
+      </div>
+    `).join("");
+  }
+
+  function createWorkerIcon() {
+    return L.divIcon({
+      className: "custom-marker-wrap",
+      html: `
+        <div style="
+          width: 18px;
+          height: 18px;
+          background: #2563eb;
+          border: 3px solid #fff;
+          border-radius: 50%;
+          box-shadow: 0 0 0 4px rgba(37,99,235,.25);
+        "></div>
+      `,
+      iconSize: [18, 18],
+      iconAnchor: [9, 9],
+      popupAnchor: [0, -10]
+    });
+  }
+
+  function getFallbackWorkers50() {
+    if (typeof getDemoWorkers === "function") {
+      return getDemoWorkers().slice(0, 50).map(normalizeSafeUser);
+    }
+
+    return [
+      { id:"W001", fullName:"Kamran Usta", phone:"0512000001", region:"Bakı", city:"Bakı", services:"Traktor təmiri", experience:"8 il", rating:"4.9", latitude:40.4093, longitude:49.8671 },
+      { id:"W002", fullName:"Rövşən Usta", phone:"0512000002", region:"Gəncə", city:"Gəncə", services:"Suvarma sistemi", experience:"6 il", rating:"4.7", latitude:40.6828, longitude:46.3606 },
+      { id:"W003", fullName:"Elşad Usta", phone:"0512000003", region:"Şəki", city:"Şəki", services:"Generator təmiri", experience:"7 il", rating:"4.8", latitude:41.1919, longitude:47.1706 },
+      { id:"W004", fullName:"Tural Usta", phone:"0512000004", region:"Lənkəran", city:"Lənkəran", services:"Elektrik işləri", experience:"5 il", rating:"4.5", latitude:38.7543, longitude:48.8506 },
+      { id:"W005", fullName:"Əli Usta", phone:"0512000005", region:"Quba", city:"Quba", services:"Nasos servisi", experience:"9 il", rating:"4.9", latitude:41.3662, longitude:48.5134 }
+    ];
+  }
+
+  function ensureWorkers50(users) {
+    const cleaned = (users || [])
+      .map(normalizeSafeUser)
+      .filter(u =>
+        u.fullName &&
+        Number.isFinite(u.latitude) &&
+        Number.isFinite(u.longitude) &&
+        (u.role === "worker" || !u.role)
+      );
+
+    const unique = [];
+    const seen = new Set();
+
+    for (const u of cleaned) {
+      const key = u.id || `${u.fullName}-${u.phone}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        unique.push(u);
+      }
+    }
+
+    if (unique.length >= 50) return unique.slice(0, 50);
+
+    const fallback = getFallbackWorkers50();
+    for (const u of fallback) {
+      const key = u.id || `${u.fullName}-${u.phone}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        unique.push(u);
+      }
+      if (unique.length >= 50) break;
+    }
+
+    return unique.slice(0, 50);
+  }
+
+  function drawWorkersOnMap(people) {
+    if (farmerMap) {
+      farmerMap.remove();
+    }
+
+    farmerMap = L.map("map", {
+      zoomControl: true,
+      scrollWheelZoom: true
+    }).setView([40.4093, 47.4021], 7);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 18,
+      attribution: "&copy; OpenStreetMap"
+    }).addTo(farmerMap);
+
+    const bounds = [];
+    const workerIcon = createWorkerIcon();
+
+    people.forEach(item => {
+      if (!Number.isFinite(item.latitude) || !Number.isFinite(item.longitude)) return;
+
+      const marker = L.marker([item.latitude, item.longitude], { icon: workerIcon }).addTo(farmerMap);
+      marker.bindPopup(createWorkerPopupHTML(item));
+      bounds.push([item.latitude, item.longitude]);
+    });
+
+    if (bounds.length) {
+      farmerMap.fitBounds(bounds, { padding: [30, 30] });
+    } else {
+      farmerMap.setView([40.4093, 47.4021], 7);
+    }
+
+    setTimeout(() => farmerMap.invalidateSize(), 300);
+  }
+
+  async function loadFarmerWorkersMap() {
+    const user = guardRole("farmer");
+    if (!user) return;
+
+    currentFarmerUser = user;
+    fillUserMini(user, "Fermer");
+    fillHeaderName(user);
+
+    let serverWorkers = [];
+
+    try {
+      const response = await getUsersByRole("worker");
+      console.log("getUsersByRole(worker):", response);
+
+      serverWorkers = response && response.success && Array.isArray(response.users)
+        ? response.users
+        : [];
+    } catch (error) {
+      console.error("Worker data alınmadı:", error);
+    }
+
+    const people = ensureWorkers50(serverWorkers);
+    currentWorkers = people;
+
+    document.getElementById("workersCount").textContent = people.length;
+
+    const uniqueRegions = [...new Set(people.map(x => x.region).filter(Boolean))];
+    document.getElementById("regionsCount").textContent = uniqueRegions.length;
+
+    document.getElementById("servicePreview").textContent =
+      people.length ? (people[0].services || "Hazırdır") : "—";
+
+    renderWorkersList("peopleList", people);
+    drawWorkersOnMap(people);
+  }
+
+  document.addEventListener("DOMContentLoaded", loadFarmerWorkersMap);
+</script> -->
+
+<script>
+  let currentFarmerUser = null;
+  let currentWorkers = [];
+  let farmerMap = null;
+  let workersLayer = null;
+
+  function openOrderModal(workerId) {
+    document.getElementById("selectedWorkerId").value = workerId;
+    document.getElementById("orderModal").style.display = "flex";
+  }
+
+  function closeOrderModal() {
+    document.getElementById("orderModal").style.display = "none";
+    document.getElementById("selectedWorkerId").value = "";
+    document.getElementById("orderService").value = "";
+    document.getElementById("orderNote").value = "";
+  }
+
+  async function submitOrder() {
+    if (!currentFarmerUser) return;
+
+    const workerId = document.getElementById("selectedWorkerId").value;
+    const service = document.getElementById("orderService").value.trim();
+    const note = document.getElementById("orderNote").value.trim();
+
+    if (!workerId || !service) {
+      alert("Xidmət adı mütləqdir");
+      return;
+    }
+
+    try {
+      const result = await createOrderRequest({
+        farmerId: currentFarmerUser.id,
+        workerId,
+        service,
+        note,
+        farmerLat: currentFarmerUser.latitude || "",
+        farmerLng: currentFarmerUser.longitude || "",
+        farmerRegion: currentFarmerUser.region || ""
+      });
+
+      if (result.success) {
+        alert("Sorğu uğurla göndərildi");
+        closeOrderModal();
+      } else {
+        alert(result.message || "Sorğu göndərilmədi");
+      }
+    } catch (error) {
+      console.error(error);
+      alert("Sorğu göndərilərkən xəta baş verdi");
+    }
+  }
+
+  function normalizeSafeUser(item = {}) {
+    const latRaw = item.latitude ?? item.lat ?? item.Latitude ?? item.LAT ?? "";
+    const lngRaw = item.longitude ?? item.lng ?? item.Longitude ?? item.LNG ?? "";
+
+    return {
+      id: item.id || item.userId || "",
+      fullName: item.fullName || item.name || "Usta",
+      role: (item.role || "").toLowerCase(),
+      phone: item.phone || "-",
+      region: item.region || "-",
+      city: item.city || "-",
+      services: item.services || item.service || "-",
+      experience: item.experience || "-",
+      rating: item.rating || "0",
+      about: item.about || "-",
+      latitude: Number(String(latRaw).replace(",", ".")),
+      longitude: Number(String(lngRaw).replace(",", "."))
+    };
+  }
+
+  function createWorkerPopupHTML(item) {
+    return `
+      <div class="popup-box">
+        <h4>${item.fullName}</h4>
+        <p><strong>Telefon:</strong> ${item.phone}</p>
+        <p><strong>Region:</strong> ${item.region}</p>
+        <p><strong>Şəhər:</strong> ${item.city}</p>
+        <p><strong>Xidmətlər:</strong> ${item.services}</p>
+        <p><strong>Təcrübə:</strong> ${item.experience}</p>
+        <p><strong>Reytinq:</strong> ${item.rating}</p>
+        <button class="mini-action-btn" onclick="openOrderModal('${item.id}')">Sorğu göndər</button>
+      </div>
+    `;
+  }
+
+  function renderWorkersList(containerId, people) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    if (!people.length) {
+      container.innerHTML = `<div class="empty">Usta tapılmadı.</div>`;
+      return;
+    }
+
+    container.innerHTML = people.map(item => `
+      <div class="user-card">
+        <div class="user-card-top">
+          <div>
+            <h4>${item.fullName}</h4>
+            <span class="badge green">Usta</span>
+          </div>
+        </div>
+        <div class="user-meta">
+          <div><strong>Telefon:</strong> ${item.phone}</div>
+          <div><strong>Region:</strong> ${item.region}</div>
+          <div><strong>Şəhər:</strong> ${item.city}</div>
+          <div><strong>Xidmət:</strong> ${item.services}</div>
+          <div><strong>Təcrübə:</strong> ${item.experience}</div>
+          <div><strong>Reytinq:</strong> ${item.rating}</div>
+        </div>
+        <button class="list-action-btn" onclick="openOrderModal('${item.id}')">Sorğu göndər</button>
+      </div>
+    `).join("");
+  }
+
+  function createWorkerIcon() {
+    return L.divIcon({
+      className: "custom-marker-wrap",
+      html: `
+        <div style="
+          width: 18px;
+          height: 18px;
+          background: #2563eb;
+          border: 3px solid #fff;
+          border-radius: 50%;
+          box-shadow: 0 0 0 4px rgba(37,99,235,.25);
+        "></div>
+      `,
+      iconSize: [18, 18],
+      iconAnchor: [9, 9],
+      popupAnchor: [0, -10]
+    });
+  }
+
+  function getFallbackWorkers50() {
+    if (typeof getDemoWorkers === "function") {
+      return getDemoWorkers().slice(0, 50).map(normalizeSafeUser);
+    }
+    return [];
+  }
+
+  function ensureWorkers50(users) {
+    const cleaned = (users || [])
+      .map(normalizeSafeUser)
+      .filter(u =>
+        u.fullName &&
+        Number.isFinite(u.latitude) &&
+        Number.isFinite(u.longitude) &&
+        u.latitude >= 38 && u.latitude <= 42 &&
+        u.longitude >= 44 && u.longitude <= 51
+      );
+
+    const unique = [];
+    const seen = new Set();
+
+    for (const u of cleaned) {
+      const key = u.id || `${u.fullName}-${u.phone}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        unique.push(u);
+      }
+    }
+
+    if (unique.length >= 50) return unique.slice(0, 50);
+
+    const fallback = getFallbackWorkers50();
+    for (const u of fallback) {
+      const key = u.id || `${u.fullName}-${u.phone}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        unique.push(u);
+      }
+      if (unique.length >= 50) break;
+    }
+
+    return unique.slice(0, 50);
+  }
+
+  function initFarmerMap() {
+    const mapEl = document.getElementById("map");
+    if (!mapEl) return null;
+
+    if (farmerMap) {
+      farmerMap.remove();
+      farmerMap = null;
+    }
+
+    farmerMap = L.map("map", {
+      zoomControl: true,
+      scrollWheelZoom: true
+    });
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 18,
+      attribution: "&copy; OpenStreetMap"
+    }).addTo(farmerMap);
+
+    farmerMap.setView([40.4093, 47.4021], 7);
+
+    setTimeout(() => {
+      farmerMap.invalidateSize();
+    }, 300);
+
+    return farmerMap;
+  }
+
+  function drawWorkersOnMap(people) {
+    const map = initFarmerMap();
+    if (!map) return;
+
+    if (workersLayer) {
+      workersLayer.clearLayers();
+    }
+
+    workersLayer = L.layerGroup().addTo(map);
+    const bounds = [];
+    const workerIcon = createWorkerIcon();
+
+    console.log("Mapa düşəcək ustalar:", people);
+
+    people.forEach(item => {
+      if (!Number.isFinite(item.latitude) || !Number.isFinite(item.longitude)) {
+        console.log("Koordinat xətası:", item);
+        return;
+      }
+
+      const marker = L.marker([item.latitude, item.longitude], { icon: workerIcon });
+      marker.bindPopup(createWorkerPopupHTML(item));
+      marker.addTo(workersLayer);
+
+      bounds.push([item.latitude, item.longitude]);
+    });
+
+    if (bounds.length > 0) {
+      map.fitBounds(bounds, { padding: [40, 40] });
+    } else {
+      map.setView([40.4093, 47.4021], 7);
+    }
+
+    setTimeout(() => {
+      map.invalidateSize();
+    }, 500);
+  }
+
+  async function loadFarmerWorkersMap() {
+    const user = guardRole("farmer");
+    if (!user) return;
+
+    currentFarmerUser = user;
+    fillUserMini(user, "Fermer");
+    fillHeaderName(user);
+
+    let serverWorkers = [];
+
+    try {
+      const response = await getUsersByRole("worker");
+      console.log("getUsersByRole(worker):", response);
+
+      serverWorkers = response && response.success && Array.isArray(response.users)
+        ? response.users
+        : [];
+    } catch (error) {
+      console.error("Worker data alınmadı:", error);
+    }
+
+    const people = ensureWorkers50(serverWorkers);
+    currentWorkers = people;
+
+    document.getElementById("workersCount").textContent = people.length;
+
+    const uniqueRegions = [...new Set(people.map(x => x.region).filter(Boolean))];
+    document.getElementById("regionsCount").textContent = uniqueRegions.length;
+
+    document.getElementById("servicePreview").textContent =
+      people.length ? (people[0].services || "Hazırdır") : "—";
+
+    renderWorkersList("peopleList", people);
+    drawWorkersOnMap(people);
+  }
+
+  document.addEventListener("DOMContentLoaded", loadFarmerWorkersMap);
+</script>
+</body>
+</html>

@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iFerm | Usta Paneli</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800;900&family=Noto+Sans+Display:wght@600;700;800;900&display=swap&subset=latin-ext" rel="stylesheet">
+
+  <link rel="stylesheet" href="../../assets/css/style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    :root{
+      --bg:#031009;
+      --panel:#0b1d13;
+      --panel2:#10291b;
+      --card:#122d1f;
+      --line:rgba(255,255,255,.12);
+      --text:#f6fff8;
+      --muted:#a6b8aa;
+      --green:#22c55e;
+      --green2:#16a34a;
+      --gold:#facc15;
+      --blue:#38bdf8;
+      --red:#ef4444;
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      font-family:"Noto Sans", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 15% 8%,rgba(34,197,94,.18),transparent 34%),
+        radial-gradient(circle at 84% 16%,rgba(250,204,21,.13),transparent 30%),
+        linear-gradient(135deg,#020b06,#071b10 55%,#031009);
+      color:var(--text);
+      text-rendering:geometricPrecision;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    h1,h2,h3,h4,.stat-value,.brand h1{
+      font-family:"Noto Sans Display","Noto Sans",Arial,sans-serif;
+      letter-spacing:-.02em;
+    }
+
+    .main{padding-bottom:40px}
+
+    #map{
+      width:100%;
+      height:720px;
+      border-radius:28px;
+      overflow:hidden;
+      border:1px solid var(--line);
+      box-shadow:0 30px 90px rgba(0,0,0,.36);
+      background:#dbeafe;
+    }
+
+    .custom-marker-wrap{background:transparent!important;border:none!important}
+
+    .hero-grid{
+      display:grid;
+      grid-template-columns:1.5fr .75fr;
+      gap:18px;
+      margin-bottom:22px;
+    }
+
+    .hero-card,.quick-card,.stat-card,.panel{
+      backdrop-filter:blur(18px);
+    }
+
+    .hero-card{
+      position:relative;
+      overflow:hidden;
+      border-radius:32px;
+      padding:30px;
+      background:
+        linear-gradient(135deg,rgba(34,197,94,.21),rgba(250,204,21,.09)),
+        rgba(12,31,20,.9);
+      border:1px solid var(--line);
+      box-shadow:0 24px 70px rgba(0,0,0,.28);
+    }
+
+    .hero-card h3{font-size:32px;margin:0 0 12px}
+    .hero-card p{margin:0;color:var(--muted);line-height:1.75;font-size:15px;max-width:850px}
+
+    .quick-card{
+      border-radius:32px;
+      padding:26px;
+      background:rgba(12,31,20,.9);
+      border:1px solid var(--line);
+      box-shadow:0 24px 70px rgba(0,0,0,.25);
+    }
+
+    .quick-card strong{display:block;font-size:36px;color:var(--gold);margin-bottom:8px}
+    .quick-card span{color:var(--muted);line-height:1.6}
+
+    .split-layout{
+      display:grid;
+      grid-template-columns:1.2fr .85fr;
+      gap:18px;
+      align-items:start;
+    }
+
+    .right-stack{
+      display:grid;
+      gap:18px;
+    }
+
+    .toolbar{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:16px;
+    }
+
+    .toolbar input,.toolbar select{
+      flex:1;
+      min-width:170px;
+      padding:14px 16px;
+      border-radius:17px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.07);
+      color:#fff;
+      outline:none;
+      font-family:"Noto Sans",Arial,sans-serif;
+      font-size:14px;
+    }
+
+    .toolbar select option{color:#111}
+
+    .scroll-box{
+      display:grid;
+      gap:15px;
+      max-height:520px;
+      overflow:auto;
+      padding-right:5px;
+    }
+
+    .scroll-box.large{max-height:720px}
+
+    .request-card{
+      border-radius:25px;
+      padding:17px;
+      background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035));
+      border:1px solid var(--line);
+      transition:.28s ease;
+    }
+
+    .request-card:hover{
+      transform:translateY(-4px);
+      border-color:rgba(34,197,94,.38);
+      box-shadow:0 18px 45px rgba(0,0,0,.24);
+    }
+
+    .request-image{
+      width:100%;
+      height:165px;
+      object-fit:cover;
+      border-radius:20px;
+      margin-bottom:14px;
+      border:1px solid rgba(255,255,255,.13);
+      background:rgba(255,255,255,.06);
+    }
+
+    .request-top{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:12px;
+    }
+
+    .request-top h4{
+      margin:0 0 6px;
+      font-size:18px;
+      line-height:1.3;
+    }
+
+    .request-top p{
+      margin:0;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .pill-stack{
+      display:grid;
+      gap:8px;
+      justify-items:end;
+    }
+
+    .status,.price-badge,.type-badge{
+      padding:7px 10px;
+      border-radius:999px;
+      font-size:12px;
+      white-space:nowrap;
+      border:1px solid var(--line);
+      font-weight:900;
+    }
+
+    .price-badge{
+      background:rgba(250,204,21,.16);
+      color:#fde68a;
+      border-color:rgba(250,204,21,.28);
+    }
+
+    .type-badge{
+      background:rgba(34,197,94,.14);
+      color:#86efac;
+      border-color:rgba(34,197,94,.25);
+    }
+
+    .status-new{background:rgba(56,189,248,.14);color:#7dd3fc}
+    .status-progress{background:rgba(250,204,21,.14);color:#fde68a}
+    .status-done{background:rgba(34,197,94,.14);color:#86efac}
+
+    .request-meta{
+      display:grid;
+      gap:7px;
+      color:#e8fff0;
+      font-size:14px;
+      margin-bottom:14px;
+    }
+
+    .request-actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .small-btn{
+      border:0;
+      border-radius:14px;
+      padding:11px 13px;
+      cursor:pointer;
+      color:#07130c;
+      font-weight:900;
+      background:var(--green);
+      font-family:"Noto Sans",Arial,sans-serif;
+    }
+
+    .small-btn:hover{background:var(--green2)}
+    .small-btn.gold{background:var(--gold);color:#1c1400}
+    .small-btn.secondary{background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--line)}
+
+    .empty-box{
+      border-radius:22px;
+      padding:24px;
+      color:var(--muted);
+      background:rgba(255,255,255,.05);
+      border:1px dashed var(--line);
+      text-align:center;
+    }
+
+    .popup-box{color:#102016;min-width:230px}
+    .popup-box img{width:100%;height:98px;object-fit:cover;border-radius:12px;margin-bottom:8px}
+    .popup-box h4{margin:0 0 8px;color:#0f172a;font-family:"Noto Sans Display",Arial,sans-serif}
+    .popup-box p{margin:5px 0;color:#334155;font-size:13px}
+    .popup-box button{
+      width:100%;
+      margin-top:8px;
+      border:0;
+      border-radius:12px;
+      padding:10px;
+      background:#22c55e;
+      color:#052e16;
+      font-weight:900;
+      cursor:pointer;
+    }
+
+    @media(max-width:1250px){
+      .split-layout,.hero-grid{grid-template-columns:1fr}
+      #map{height:520px}
+      .scroll-box,.scroll-box.large{max-height:560px}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">iF</div>
+        <div>
+          <h1>iFerm</h1>
+          <p>Usta idarəetmə paneli</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a href="./worker.html" class="active">Panel</a>
+        <a href="#map">Xəritə</a>
+        <a href="#announcements">Elanlar</a>
+        <a href="#farmerRequests">Sorğular</a>
+        <a href="#">Profil</a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="user-mini">
+          <div>
+            <strong id="miniUserName">Usta</strong>
+            <span id="miniUserRole">Worker</span>
+          </div>
+          <button class="btn btn-secondary" onclick="logout()">Çıxış</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="page-title">
+          <h2>Salam, <span id="headerUserName">Usta</span></h2>
+          <p>Fermerlərin texnika təmiri elanlarını və birbaşa sorğularını ayrıca izləyin.</p>
+        </div>
+        <div class="actions">
+          <span class="badge gold">50 sorğu</span>
+          <span class="badge green">Azərbaycan üzrə</span>
+        </div>
+      </div>
+
+      <section class="hero-grid">
+        <div class="hero-card">
+          <h3>Azərbaycan üzrə canlı təmir elanları</h3>
+          <p>
+            Xəritədə Bakıdan Naxçıvana, Gəncədən Lənkərana qədər müxtəlif bölgələrdə yerləşən fermer elanları göstərilir.
+            Hər elanda sıradan çıxan texnikanın şəkli, qiyməti, fermer məlumatı, regionu və statusu var.
+          </p>
+        </div>
+
+        <div class="quick-card">
+          <strong id="openRequestsCount">0</strong>
+          <span>Aktiv iş imkanı və fermer sorğusu</span>
+        </div>
+      </section>
+
+      <section class="stats">
+        <div class="stat-card">
+          <div class="stat-label">Bütün məlumatlar</div>
+          <div class="stat-value" id="requestsCount">0</div>
+          <div class="stat-note">Elan + fermer sorğusu</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Aktiv bölgələr</div>
+          <div class="stat-value" id="regionsCount">0</div>
+          <div class="stat-note">Azərbaycan üzrə yayılıb</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Ən yaxın əlaqə</div>
+          <div class="stat-value" id="nearestLabel">—</div>
+          <div class="stat-note">Xəritəyə əsasən ilk uyğun nöqtə</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Panel statusu</div>
+          <div class="stat-value">Hazır</div>
+          <div class="stat-note">Usta üçün aktiv iş axını</div>
+        </div>
+      </section>
+
+      <section class="split-layout">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Azərbaycan xəritəsi</h3>
+              <p>50 fermer elanı və sorğusu bütün bölgələr üzrə markerlərlə göstərilir</p>
+            </div>
+          </div>
+          <div id="map"></div>
+        </div>
+
+        <div class="right-stack">
+          <div class="panel" id="announcements">
+            <div class="panel-head">
+              <div>
+                <h3>Fermer elanları</h3>
+                <p>Şəkilli texnika təmiri elanları</p>
+              </div>
+            </div>
+
+            <div class="toolbar">
+              <input id="searchInput" type="text" placeholder="Axtar: traktor, kombayn, Gəncə..." />
+              <select id="statusFilter">
+                <option value="all">Bütün statuslar</option>
+                <option value="new">Yeni</option>
+                <option value="progress">Prosesdə</option>
+                <option value="done">Tamamlandı</option>
+              </select>
+            </div>
+
+            <div class="scroll-box large" id="announcementsList"></div>
+          </div>
+
+          <div class="panel" id="farmerRequests">
+            <div class="panel-head">
+              <div>
+                <h3>Fermer sorğuları</h3>
+                <p>Fermerlərin birbaşa ustalara göndərdiyi müraciətlər</p>
+              </div>
+            </div>
+
+            <div class="scroll-box" id="directRequestsList"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="../../assets/js/app.js"></script>
+
+  <script>
+    let currentWorkerUser = null;
+    let allItems = [];
+    let filteredItems = [];
+    let workerMap = null;
+    let requestLayer = null;
+
+    const TECH_IMAGES = {
+      traktor: "https://images.unsplash.com/photo-1605338198618-d6c2c8166be1?auto=format&fit=crop&w=900&q=80",
+      kombayn: "https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=900&q=80",
+      nasos: "https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=900&q=80",
+      generator: "https://images.unsplash.com/photo-1581092334651-ddf26d9a09d0?auto=format&fit=crop&w=900&q=80",
+      pres: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80",
+      kotan: "https://images.unsplash.com/photo-1530267981375-f0de937f5f13?auto=format&fit=crop&w=900&q=80",
+      dərmanlama: "https://images.unsplash.com/photo-1598512752271-33f913a5af13?auto=format&fit=crop&w=900&q=80",
+      səpin: "https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?auto=format&fit=crop&w=900&q=80",
+      ferma: "https://images.unsplash.com/photo-1557234195-bd9f290f0e4d?auto=format&fit=crop&w=900&q=80",
+      default: "https://images.unsplash.com/photo-1495107334309-fcf20504a5ab?auto=format&fit=crop&w=900&q=80"
+    };
+
+    const DEMO_ITEMS = [
+      ["Gəncə","Gəncə",40.6828,46.3606,"Rəşad Məmmədov","050 345 22 10","Traktor mühərriki sıradan çıxıb","Belarus MTZ-82","Traktor təmiri","120 AZN","traktor","new","announcement"],
+      ["Bakı","Bakı",40.4093,49.8671,"Elçin Quliyev","055 410 22 90","Mini traktor starter problemi","Yanmar mini traktor","Elektrik starter təmiri","100 AZN","traktor","new","request"],
+      ["Sumqayıt","Sumqayıt",40.5855,49.6317,"Vüqar Əliyev","050 772 18 40","Generator stabil enerji vermir","Dizel generator","Generator servisi","95 AZN","generator","progress","announcement"],
+      ["Şəki","Şəki",41.1919,47.1706,"Kamran Əliyev","051 600 13 44","Kombayn mövsüm öncəsi servis tələb edir","Claas Dominator","Kombayn servisi","250 AZN","kombayn","new","announcement"],
+      ["Lənkəran","Lənkəran",38.7543,48.8506,"Namiq Hüseynov","070 222 19 88","Generator elektrik problemi","Generator","Elektrik təmiri","95 AZN","generator","new","request"],
+      ["Bərdə","Bərdə",40.3744,47.1269,"Elvin Quliyev","055 711 48 90","Suvarma nasosu işləmir","Suvarma nasosu","Nasos servisi","80 AZN","nasos","progress","announcement"],
+      ["Quba","Quba",41.3611,48.5134,"Tural Abbasov","077 410 44 21","Ot presi bağlama mexanizmi işləmir","Ot presi","Mexaniki təmir","140 AZN","pres","new","announcement"],
+      ["Şamaxı","Şamaxı",40.6314,48.6414,"Məhəmməd Həsənov","050 890 76 33","Kotan hidravlik sistemi zəifdir","Hidravlik kotan","Hidravlika təmiri","170 AZN","kotan","progress","request"],
+      ["Ağcabədi","Ağcabədi",40.0502,47.4594,"Səbuhi İsmayılov","055 430 90 11","Traktor təkəri dəyişməlidir","John Deere","Təkər və servis","110 AZN","traktor","new","announcement"],
+      ["Cəlilabad","Cəlilabad",39.2096,48.4919,"Orxan Qasımov","070 505 12 12","Dərmanlama aparatı təzyiq vermir","Dərmanlama aparatı","Aqrotexnika servisi","90 AZN","dərmanlama","done","announcement"],
+      ["Tovuz","Tovuz",40.9922,45.6289,"Əli Rzayev","050 214 90 42","Taxılsəpən aparat nasazdır","Taxılsəpən","Səpin texnikası təmiri","130 AZN","səpin","new","request"],
+      ["Qazax","Qazax",41.0925,45.3656,"Vüqar Nəcəfov","077 300 18 70","Mini traktor işə düşmür","Mini traktor","Starter təmiri","100 AZN","traktor","new","announcement"],
+      ["Ağsu","Ağsu",40.5703,48.4009,"Elnur Məmmədli","055 919 44 20","Kultivator dişləri qırılıb","Kultivator","Mexaniki bərpa","75 AZN","kotan","new","request"],
+      ["Xaçmaz","Xaçmaz",41.4708,48.8097,"Samir Kərimov","051 778 20 31","Yem qarışdıran avadanlıq dayanıb","Yem qarışdıran","Ferma avadanlığı servisi","160 AZN","ferma","progress","announcement"],
+      ["Mingəçevir","Mingəçevir",40.7703,47.0498,"İlqar Səfərov","050 333 29 11","Nasos panelində elektrik xətası","Suvarma nasosu","Elektrik diaqnostika","85 AZN","nasos","new","request"],
+      ["Naxçıvan","Naxçıvan",39.2089,45.4122,"Ramin Babayev","070 777 80 23","Traktor sürətlər qutusunda səs var","MTZ traktor","Sürətlər qutusu təmiri","220 AZN","traktor","new","announcement"],
+      ["Şirvan","Şirvan",39.9378,48.9290,"Hüseyn Cəfərov","051 448 19 91","Dizel generator yağ sızdırır","Dizel generator","Motor servisi","115 AZN","generator","new","request"],
+      ["Salyan","Salyan",39.5962,48.9848,"Fərid Qurbanov","055 580 44 91","Kombayn kəməri qırılıb","Kombayn","Kəmər dəyişimi","190 AZN","kombayn","progress","announcement"],
+      ["Sabirabad","Sabirabad",40.0087,48.4770,"Aqil İbrahimov","070 640 10 88","Traktor hidravlikası qalxmır","New Holland","Hidravlika təmiri","155 AZN","traktor","new","announcement"],
+      ["Saatlı","Saatlı",39.9321,48.3689,"Murad Ələkbərov","050 810 23 71","Suvarma motoru yanıb","Suvarma motoru","Motor sarğısı","135 AZN","nasos","new","request"],
+      ["İmişli","İmişli",39.8700,48.0600,"Cavid Məmmədov","055 720 87 14","Kotanın qoşqu hissəsi qırılıb","Kotan","Qaynaq və bərpa","70 AZN","kotan","done","announcement"],
+      ["Biləsuvar","Biləsuvar",39.4599,48.5450,"Rövşən Əliyev","070 555 19 34","Dərmanlama çəni sızdırır","Dərmanlama aparatı","Çən təmiri","65 AZN","dərmanlama","new","request"],
+      ["Masallı","Masallı",39.0353,48.6654,"Ehtiram Hacıyev","050 990 77 81","Ferma yem aparatı işləmir","Yem aparatı","Ferma servisi","145 AZN","ferma","new","announcement"],
+      ["Astara","Astara",38.4559,48.8750,"Sadiq Quliyev","055 870 39 22","Mini traktor yağ sızdırır","Mini traktor","Motor servisi","105 AZN","traktor","progress","request"],
+      ["Qusar","Qusar",41.4275,48.4302,"Anar Məmmədov","050 211 67 90","Pres aparatı ip bağlamır","Ot presi","Pres servisi","155 AZN","pres","new","announcement"],
+      ["Zaqatala","Zaqatala",41.6316,46.6448,"Eldar Rüstəmov","070 443 90 20","Taxılsəpən tənzimləmə lazımdır","Taxılsəpən","Səpin sistemi","95 AZN","səpin","new","request"],
+      ["Balakən","Balakən",41.7256,46.4083,"Sənan Abdullayev","055 391 43 55","Traktor elektrik naqilləri yanıb","Traktor","Elektrik sistemi","125 AZN","traktor","new","announcement"],
+      ["Qax","Qax",41.4225,46.9242,"Aydın Həsənov","050 650 70 11","Kombayn bıçaq sistemi dəyişməlidir","Kombayn","Bıçaq sistemi","210 AZN","kombayn","progress","announcement"],
+      ["Oğuz","Oğuz",41.0708,47.4583,"Fuad Əlizadə","051 221 61 10","Nasos suyu zəif vurur","Suvarma nasosu","Nasos təmiri","90 AZN","nasos","new","request"],
+      ["Qəbələ","Qəbələ",40.9810,47.8458,"Nicat Orucov","070 188 44 28","Generator iş zamanı sönür","Generator","Diaqnostika","100 AZN","generator","new","announcement"],
+      ["Göyçay","Göyçay",40.6530,47.7406,"Tahir Vəliyev","055 909 90 17","Traktor debriyaj problemi","Belarus","Debriyaj təmiri","180 AZN","traktor","new","announcement"],
+      ["Ucar","Ucar",40.5183,47.6542,"Rüfət Məmmədov","050 919 70 72","Kotan bıçaqları dəyişməlidir","Kotan","Bıçaq dəyişimi","85 AZN","kotan","done","request"],
+      ["Yevlax","Yevlax",40.6172,47.1500,"Elşad Qasımov","077 190 11 53","Səpin aparatı ilişir","Səpin aparatı","Mexaniki servis","125 AZN","səpin","new","announcement"],
+      ["Ağdaş","Ağdaş",40.6469,47.4738,"Mikayıl Əhmədov","050 660 41 91","Dərmanlama pompası sıradan çıxıb","Dərmanlama pompası","Pompa təmiri","100 AZN","dərmanlama","new","request"],
+      ["Kürdəmir","Kürdəmir",40.3426,48.1508,"Tural Kazımov","055 440 80 71","Traktor radiatoru qızdırır","MTZ","Soyutma sistemi","115 AZN","traktor","progress","announcement"],
+      ["Hacıqabul","Hacıqabul",40.0387,48.9429,"Zaur Əliyev","070 345 12 70","Generator batareya doldurmur","Generator","Elektrik təmiri","80 AZN","generator","new","request"],
+      ["Ağstafa","Ağstafa",41.1189,45.4539,"Ənvər İsmayılov","050 210 34 66","Traktor yanacaq nasosu xarabdır","Traktor","Yanacaq sistemi","150 AZN","traktor","new","announcement"],
+      ["Gədəbəy","Gədəbəy",40.5656,45.8161,"Ceyhun Məmmədli","055 620 33 19","Mini traktor dağlıq sahədə güc itirir","Mini traktor","Motor diaqnostika","130 AZN","traktor","new","request"],
+      ["Daşkəsən","Daşkəsən",40.5202,46.0779,"Ramil Quliyev","070 290 90 10","Kotan qaynaq işi lazımdır","Kotan","Qaynaq işi","60 AZN","kotan","done","announcement"],
+      ["Göygöl","Göygöl",40.5858,46.3189,"Fərman Əliyev","050 515 20 90","Pres aparatı servis tələb edir","Ot presi","Servis baxışı","120 AZN","pres","new","request"],
+      ["Samux","Samux",40.7649,46.4087,"Kənan Həsənov","055 980 44 12","Taxılsəpən şlanq sistemi zədələnib","Taxılsəpən","Şlanq dəyişimi","90 AZN","səpin","new","announcement"],
+      ["Tərtər","Tərtər",40.3420,46.9286,"Musa Rzayev","070 401 33 21","Suvarma sistemi təzyiq itirir","Suvarma sistemi","Suvarma servisi","95 AZN","nasos","progress","request"],
+      ["Ağdam","Ağdam",39.9909,46.9274,"Nurlan Əliyev","050 773 90 91","Kombayn təcili ustaya ehtiyac var","Kombayn","Təcili servis","300 AZN","kombayn","new","announcement"],
+      ["Füzuli","Füzuli",39.6009,47.1453,"Emin Hacıyev","055 818 44 11","Traktor əyləc sistemi işləmir","Traktor","Əyləc sistemi","140 AZN","traktor","new","request"],
+      ["Cəbrayıl","Cəbrayıl",39.3992,47.0283,"Əkbər Novruzov","070 600 23 18","Generator təmirə ehtiyaclıdır","Generator","Servis","100 AZN","generator","new","announcement"],
+      ["Zəngilan","Zəngilan",39.0857,46.6513,"Rəşad Qarayev","050 612 44 77","Dərmanlama aparatı işləmir","Dərmanlama aparatı","Aqrotexnika təmiri","95 AZN","dərmanlama","progress","request"],
+      ["Qubadlı","Qubadlı",39.3439,46.5818,"Ramin Cəfərov","055 337 99 20","Kotan hidravlik borusu partlayıb","Kotan","Hidravlik boru","110 AZN","kotan","new","announcement"],
+      ["Laçın","Laçın",39.6383,46.5461,"Əliyar Hüseynov","070 515 22 40","Traktor dağ yolunda dayanıb","Traktor","Təcili təmir","220 AZN","traktor","new","request"],
+      ["Kəlbəcər","Kəlbəcər",40.1067,46.0383,"Sərdar Məmmədov","050 818 15 80","Generator işə düşmür","Generator","Starter və elektrik","120 AZN","generator","new","announcement"],
+      ["Şuşa","Şuşa",39.7601,46.7499,"Vasif Əliyev","055 477 71 10","Mini texnika servis baxışı","Mini traktor","Ümumi servis","150 AZN","traktor","done","request"]
+    ].map((x,i)=>({
+      id:"REQ-"+String(i+1).padStart(3,"0"),
+      region:x[0],
+      city:x[1],
+      latitude:x[2],
+      longitude:x[3],
+      farmerName:x[4],
+      farmerPhone:x[5],
+      title:x[6],
+      machinery:x[7],
+      service:x[8],
+      price:x[9],
+      image:TECH_IMAGES[x[10]] || TECH_IMAGES.default,
+      status:x[11],
+      type:x[12],
+      note:"Fermer texnikanın yerində yoxlanmasını və mümkün olduğu halda təmirin sahədə aparılmasını istəyir.",
+      date:"01.05.2026"
+    }));
+
+    function safeText(value,fallback="-"){
+      return value===undefined||value===null||value===""?fallback:String(value);
+    }
+
+    function getStatusLabel(status){
+      if(status==="progress")return"Prosesdə";
+      if(status==="done")return"Tamamlandı";
+      return"Yeni";
+    }
+
+    function getStatusClass(status){
+      if(status==="progress")return"status-progress";
+      if(status==="done")return"status-done";
+      return"status-new";
+    }
+
+    function getTypeLabel(type){
+      return type==="request" ? "Fermer sorğusu" : "Fermer elanı";
+    }
+
+    function createRequestIcon(status,type){
+      const color = type==="request" ? "#22c55e" : status==="progress" ? "#facc15" : status==="done" ? "#16a34a" : "#38bdf8";
+      return L.divIcon({
+        className:"custom-marker-wrap",
+        html:`<div style="width:22px;height:22px;background:${color};border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 7px rgba(34,197,94,.18),0 10px 25px rgba(0,0,0,.35);"></div>`,
+        iconSize:[22,22],
+        iconAnchor:[11,11],
+        popupAnchor:[0,-12]
+      });
+    }
+
+    function createPopupHTML(item){
+      return`
+        <div class="popup-box">
+          <img src="${safeText(item.image)}" alt="${safeText(item.machinery)}">
+          <h4>${safeText(item.title)}</h4>
+          <p><strong>Növ:</strong> ${getTypeLabel(item.type)}</p>
+          <p><strong>Fermer:</strong> ${safeText(item.farmerName)}</p>
+          <p><strong>Telefon:</strong> ${safeText(item.farmerPhone)}</p>
+          <p><strong>Texnika:</strong> ${safeText(item.machinery)}</p>
+          <p><strong>Qiymət:</strong> ${safeText(item.price)}</p>
+          <p><strong>Region:</strong> ${safeText(item.region)}</p>
+          <button onclick="contactFarmer('${item.id}')">Fermerlə əlaqə</button>
+        </div>
+      `;
+    }
+
+    function initWorkerMap(){
+      if(workerMap){
+        workerMap.remove();
+        workerMap=null;
+      }
+
+      workerMap=L.map("map",{zoomControl:true,scrollWheelZoom:true}).setView([40.25,47.7],7);
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+        maxZoom:18,
+        attribution:"&copy; OpenStreetMap"
+      }).addTo(workerMap);
+
+      requestLayer=L.layerGroup().addTo(workerMap);
+      setTimeout(()=>workerMap.invalidateSize(),400);
+    }
+
+    function drawRequestsOnMap(list){
+      if(!workerMap)initWorkerMap();
+      requestLayer.clearLayers();
+
+      const bounds=[];
+
+      list.forEach(item=>{
+        if(!Number.isFinite(item.latitude)||!Number.isFinite(item.longitude))return;
+
+        const marker=L.marker([item.latitude,item.longitude],{
+          icon:createRequestIcon(item.status,item.type)
+        });
+
+        marker.bindPopup(createPopupHTML(item));
+        marker.addTo(requestLayer);
+        bounds.push([item.latitude,item.longitude]);
+      });
+
+      if(bounds.length){
+        workerMap.fitBounds(bounds,{padding:[45,45]});
+      }else{
+        workerMap.setView([40.25,47.7],7);
+      }
+
+      setTimeout(()=>workerMap.invalidateSize(),300);
+    }
+
+    function createCard(item){
+      return`
+        <div class="request-card">
+          <img class="request-image" src="${safeText(item.image)}" alt="${safeText(item.machinery)}">
+
+          <div class="request-top">
+            <div>
+              <h4>${safeText(item.title)}</h4>
+              <p>${safeText(item.date)} • ${safeText(item.region)} / ${safeText(item.city)}</p>
+            </div>
+
+            <div class="pill-stack">
+              <span class="price-badge">${safeText(item.price)}</span>
+              <span class="status ${getStatusClass(item.status)}">${getStatusLabel(item.status)}</span>
+              <span class="type-badge">${getTypeLabel(item.type)}</span>
+            </div>
+          </div>
+
+          <div class="request-meta">
+            <div><strong>Fermer:</strong> ${safeText(item.farmerName)}</div>
+            <div><strong>Telefon:</strong> ${safeText(item.farmerPhone)}</div>
+            <div><strong>Texnika:</strong> ${safeText(item.machinery)}</div>
+            <div><strong>Xidmət:</strong> ${safeText(item.service)}</div>
+            <div><strong>Qeyd:</strong> ${safeText(item.note)}</div>
+          </div>
+
+          <div class="request-actions">
+            <button class="small-btn" onclick="contactFarmer('${item.id}')">Əlaqə yarat</button>
+            <button class="small-btn gold" onclick="changeRequestStatus('${item.id}','progress')">İşi götür</button>
+            <button class="small-btn secondary" onclick="changeRequestStatus('${item.id}','done')">Tamamla</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPanels(list){
+      const announcements=list.filter(x=>x.type==="announcement");
+      const requests=list.filter(x=>x.type==="request");
+
+      document.getElementById("announcementsList").innerHTML =
+        announcements.length ? announcements.map(createCard).join("") : `<div class="empty-box">Elan tapılmadı.</div>`;
+
+      document.getElementById("directRequestsList").innerHTML =
+        requests.length ? requests.map(createCard).join("") : `<div class="empty-box">Fermer sorğusu tapılmadı.</div>`;
+
+      drawRequestsOnMap(list);
+      updateStats(list);
+    }
+
+    function updateStats(list){
+      document.getElementById("requestsCount").textContent=allItems.length;
+      document.getElementById("openRequestsCount").textContent=allItems.filter(x=>x.status!=="done").length;
+
+      const regions=[...new Set(allItems.map(x=>x.region).filter(Boolean))];
+      document.getElementById("regionsCount").textContent=regions.length;
+
+      const nearest=list.find(x=>Number.isFinite(x.latitude)&&Number.isFinite(x.longitude));
+      document.getElementById("nearestLabel").textContent=nearest?nearest.region:"—";
+    }
+
+    function applyFilters(){
+      const search=document.getElementById("searchInput").value.trim().toLowerCase();
+      const status=document.getElementById("statusFilter").value;
+
+      filteredItems=allItems.filter(item=>{
+        const text=`
+          ${item.title} ${item.farmerName} ${item.farmerPhone}
+          ${item.machinery} ${item.service} ${item.note}
+          ${item.region} ${item.city} ${item.price}
+        `.toLowerCase();
+
+        const searchOk=!search||text.includes(search);
+        const statusOk=status==="all"||item.status===status;
+
+        return searchOk&&statusOk;
+      });
+
+      renderPanels(filteredItems);
+    }
+
+    function contactFarmer(id){
+      const item=allItems.find(x=>x.id===id);
+      if(!item)return;
+
+      const phone=String(item.farmerPhone||"").replace(/[^\d+]/g,"");
+
+      if(phone&&phone!=="-"){
+        window.location.href=`tel:${phone}`;
+      }else{
+        alert("Fermerin telefon nömrəsi tapılmadı.");
+      }
+    }
+
+    function changeRequestStatus(id,status){
+      const item=allItems.find(x=>x.id===id);
+      if(!item)return;
+
+      item.status=status;
+      localStorage.setItem("iferm_worker_items",JSON.stringify(allItems));
+      applyFilters();
+    }
+
+    function loadWorkerPanel(){
+      const user=typeof guardRole==="function"?guardRole("worker"):null;
+
+      if(user){
+        currentWorkerUser=user;
+        if(typeof fillUserMini==="function")fillUserMini(user,"Usta");
+        if(typeof fillHeaderName==="function")fillHeaderName(user);
+      }
+
+      initWorkerMap();
+
+      const local=JSON.parse(localStorage.getItem("iferm_worker_items")||"[]");
+      allItems=Array.isArray(local)&&local.length===50 ? local : DEMO_ITEMS;
+
+      filteredItems=[...allItems];
+      localStorage.setItem("iferm_worker_items",JSON.stringify(allItems));
+
+      renderPanels(filteredItems);
+    }
+
+    document.addEventListener("DOMContentLoaded",()=>{
+      loadWorkerPanel();
+      document.getElementById("searchInput").addEventListener("input",applyFilters);
+      document.getElementById("statusFilter").addEventListener("change",applyFilters);
+    });
+  </script>
+</body>
+</html>

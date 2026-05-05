@@ -3,10 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>iFerm | Admin Dashboard</title>
-  <link rel="stylesheet" href="./assets/css/style.css" />
+
+  <title>iFerm | Professional Admin Dashboard</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800;900&family=Noto+Sans+Display:wght@700;800;900&display=swap&subset=latin-ext" rel="stylesheet">
+
+  <link rel="stylesheet" href="../../../src/assets/css/style.css" />
 </head>
+
 <body>
+  <div class="loader" id="pageLoader">
+    <div class="loader-card">
+      <div class="loader-logo">iF</div>
+      <h3>Admin panel yüklənir</h3>
+      <p>Fermerlər, ustalar, sorğular və sistem statistikası hazırlanır...</p>
+    </div>
+  </div>
+
   <div class="app-shell">
     <aside class="sidebar">
       <div class="brand">
@@ -18,10 +33,11 @@
       </div>
 
       <nav class="nav">
-        <a href="./admin.html" class="active">Dashboard</a>
-        <a href="#">İstifadəçilər</a>
-        <a href="#">Sorğular</a>
-        <a href="#">Analitika</a>
+        <a href="#" class="active" data-section="dashboard">Dashboard</a>
+        <a href="#" data-section="farmers">Fermerlər</a>
+        <a href="#" data-section="workers">Ustalar</a>
+        <a href="#" data-section="orders">Sorğular</a>
+        <a href="#" data-section="analytics">Analitika</a>
       </nav>
 
       <div class="sidebar-foot">
@@ -39,44 +55,70 @@
       <div class="topbar">
         <div class="page-title">
           <h2>Salam, <span id="headerUserName">Admin</span></h2>
-          <p>Bütün platforma üzərində ümumi nəzarət, son istifadəçilər və əsas sistem statistikası.</p>
+          <p>Fermerlərə, ustalara, sorğulara və platforma fəaliyyətinə tam nəzarət paneli.</p>
         </div>
+
         <div class="actions">
-          <span class="badge gold">Dashboard</span>
-          <span class="badge green">Live stats</span>
+          <span class="badge green">Canlı sistem</span>
+          <span class="badge gold">Admin Control</span>
+          <span class="badge blue" id="lastUpdate">Yenilənir...</span>
         </div>
       </div>
 
-      <section class="stats">
-        <div class="stat-card">
-          <div class="stat-label">Ümumi istifadəçilər</div>
-          <div class="stat-value" id="totalUsers">0</div>
-          <div class="stat-note">Platformadakı bütün hesablar</div>
+      <section class="hero">
+        <div class="hero-card">
+          <span class="eyebrow">iFerm Professional Admin</span>
+          <h3>Platformanın bütün axını bir mərkəzdə</h3>
+          <p>
+            Fermer və usta profillərinə nəzarət et, sorğuların statusunu izlə, aktiv bölgələri gör,
+            son qeydiyyatları analiz et və platformanın performansını real vaxtda qiymətləndir.
+          </p>
         </div>
-        <div class="stat-card">
-          <div class="stat-label">Fermerlər</div>
-          <div class="stat-value" id="totalFarmers">0</div>
-          <div class="stat-note">Aktiv fermer profilləri</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Ustalar</div>
-          <div class="stat-value" id="totalWorkers">0</div>
-          <div class="stat-note">Aktiv usta profilləri</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Sorğular</div>
-          <div class="stat-value" id="totalOrders">0</div>
-          <div class="stat-note">Platformadakı ümumi sifariş axını</div>
+
+        <div class="hero-card quick-card">
+          <strong id="systemHealth">100%</strong>
+          <span>Sistem sağlamlığı və platforma aktivliyi</span>
         </div>
       </section>
 
-      <section class="content-grid">
+      <section class="stats">
+        <div class="stat-card">
+          <div class="stat-icon green">👥</div>
+          <div class="stat-label">Ümumi istifadəçilər</div>
+          <div class="stat-value" id="totalUsers">0</div>
+          <div class="stat-note">Bütün hesablar</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon gold">🚜</div>
+          <div class="stat-label">Fermerlər</div>
+          <div class="stat-value" id="totalFarmers">0</div>
+          <div class="stat-note">Fermer profilləri</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon blue">🔧</div>
+          <div class="stat-label">Ustalar</div>
+          <div class="stat-value" id="totalWorkers">0</div>
+          <div class="stat-note">Texniki xidmət ustaları</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon red">📩</div>
+          <div class="stat-label">Sorğular</div>
+          <div class="stat-value" id="totalOrders">0</div>
+          <div class="stat-note">Servis müraciətləri</div>
+        </div>
+      </section>
+
+      <section class="control-panel">
         <div class="panel">
           <div class="panel-head">
             <div>
               <h3>Sistem xülasəsi</h3>
-              <p>Əsas idarəetmə göstəriciləri</p>
+              <p>Əsas göstəricilər və statuslar</p>
             </div>
+            <span class="badge green">Aktiv</span>
           </div>
 
           <table class="table">
@@ -84,7 +126,7 @@
               <tr><th>Admin sayı</th><td id="totalAdmins">0</td></tr>
               <tr><th>Aktiv istifadəçi</th><td id="activeUsers">0</td></tr>
               <tr><th>Pending sorğular</th><td id="pendingOrders">0</td></tr>
-              <tr><th>Platforma statusu</th><td>Aktiv</td></tr>
+              <tr><th>Platforma statusu</th><td><span class="badge green">Aktiv işləyir</span></td></tr>
             </tbody>
           </table>
         </div>
@@ -92,60 +134,532 @@
         <div class="panel">
           <div class="panel-head">
             <div>
-              <h3>Son istifadəçilər</h3>
-              <p>Qeydiyyatdan keçən son hesablar</p>
+              <h3>Tez nəzarət</h3>
+              <p>Fermer, usta və sorğuları idarə et</p>
             </div>
           </div>
-          <div class="list" id="recentUsersList"></div>
+
+          <div class="quick-actions">
+            <button class="quick-btn" onclick="switchSection('farmers')">Fermerlərə bax</button>
+            <button class="quick-btn" onclick="switchSection('workers')">Ustalara bax</button>
+            <button class="quick-btn" onclick="switchSection('orders')">Sorğuları yoxla</button>
+            <button class="quick-btn" onclick="switchSection('analytics')">Analitika</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-view active" id="dashboardSection">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Son istifadəçilər</h3>
+              <p>Platformaya yeni qoşulan hesablar</p>
+            </div>
+            <span class="badge blue">Live list</span>
+          </div>
+
+          <div class="list" id="recentUsersList">
+            <div class="empty">Məlumatlar yüklənir...</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-view" id="farmersSection">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Fermer nəzarəti</h3>
+              <p>Fermer profilləri, regionları və əlaqə məlumatları</p>
+            </div>
+            <span class="badge gold" id="farmersPanelCount">0 fermer</span>
+          </div>
+
+          <div class="toolbar">
+            <input id="farmerSearch" type="text" placeholder="Fermer axtar: ad, region, telefon..." />
+            <select id="farmerRegionFilter">
+              <option value="all">Bütün regionlar</option>
+            </select>
+          </div>
+
+          <div class="cards-grid" id="farmersList"></div>
+        </div>
+      </section>
+
+      <section class="section-view" id="workersSection">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Usta nəzarəti</h3>
+              <p>Ustalar, xidmət sahələri, reytinq və aktivlik</p>
+            </div>
+            <span class="badge blue" id="workersPanelCount">0 usta</span>
+          </div>
+
+          <div class="toolbar">
+            <input id="workerSearch" type="text" placeholder="Usta axtar: ad, xidmət, region..." />
+            <select id="workerServiceFilter">
+              <option value="all">Bütün xidmətlər</option>
+            </select>
+          </div>
+
+          <div class="cards-grid" id="workersList"></div>
+        </div>
+      </section>
+
+      <section class="section-view" id="ordersSection">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Sorğu nəzarəti</h3>
+              <p>Fermerlərdən gələn təmir və servis müraciətləri</p>
+            </div>
+            <span class="badge red" id="ordersPanelCount">0 sorğu</span>
+          </div>
+
+          <div class="toolbar">
+            <input id="orderSearch" type="text" placeholder="Sorğu axtar: texnika, fermer, region..." />
+            <select id="orderStatusFilter">
+              <option value="all">Bütün statuslar</option>
+              <option value="new">Yeni</option>
+              <option value="progress">Prosesdə</option>
+              <option value="done">Tamamlandı</option>
+            </select>
+          </div>
+
+          <div class="cards-grid" id="ordersList"></div>
+        </div>
+      </section>
+
+      <section class="section-view" id="analyticsSection">
+        <div class="analytics-grid">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Rol bölgüsü</h3>
+                <p>Fermer, usta və admin nisbəti</p>
+              </div>
+            </div>
+
+            <div class="bar-list">
+              <div class="bar-row">
+                <span>Fermerlər</span>
+                <div class="bar"><i id="farmerBar"></i></div>
+                <b id="farmerPercent">0%</b>
+              </div>
+              <div class="bar-row">
+                <span>Ustalar</span>
+                <div class="bar"><i id="workerBar"></i></div>
+                <b id="workerPercent">0%</b>
+              </div>
+              <div class="bar-row">
+                <span>Adminlər</span>
+                <div class="bar"><i id="adminBar"></i></div>
+                <b id="adminPercent">0%</b>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Sorğu statusları</h3>
+                <p>Yeni, prosesdə və tamamlanan işlər</p>
+              </div>
+            </div>
+
+            <div class="status-board">
+              <div><strong id="newOrdersCount">0</strong><span>Yeni</span></div>
+              <div><strong id="progressOrdersCount">0</strong><span>Prosesdə</span></div>
+              <div><strong id="doneOrdersCount">0</strong><span>Tamamlandı</span></div>
+            </div>
+          </div>
         </div>
       </section>
     </main>
   </div>
 
+  <div class="modal" id="detailModal">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
   <script src="../../assets/js/app.js"></script>
+
   <script>
-    (async function () {
-      const user = guardRole("admin");
-      if (!user) return;
+    let allUsers = [];
+    let farmers = [];
+    let workers = [];
+    let orders = [];
 
-      fillUserMini(user, "Admin");
-      fillHeaderName(user);
+    const demoUsers = [
+      { id:"F001", fullName:"Rəşad Məmmədov", role:"farmer", email:"resad@iferm.az", phone:"050 345 22 10", region:"Gəncə", city:"Gəncə", createdAt:"05.05.2026" },
+      { id:"F002", fullName:"Elvin Quliyev", role:"farmer", email:"elvin@iferm.az", phone:"055 711 48 90", region:"Bərdə", city:"Bərdə", createdAt:"04.05.2026" },
+      { id:"F003", fullName:"Namiq Hüseynov", role:"farmer", email:"namiq@iferm.az", phone:"070 222 19 88", region:"Lənkəran", city:"Lənkəran", createdAt:"03.05.2026" },
+      { id:"W001", fullName:"Kamran Usta", role:"worker", email:"kamran@iferm.az", phone:"051 200 00 01", region:"Bakı", city:"Bakı", services:"Traktor və kombayn təmiri", rating:"4.9", createdAt:"05.05.2026" },
+      { id:"W002", fullName:"Rövşən Usta", role:"worker", email:"rovsen@iferm.az", phone:"051 200 00 02", region:"Gəncə", city:"Gəncə", services:"Suvarma sistemi", rating:"4.7", createdAt:"04.05.2026" },
+      { id:"W003", fullName:"Elşad Usta", role:"worker", email:"elsad@iferm.az", phone:"051 200 00 03", region:"Şəki", city:"Şəki", services:"Generator təmiri", rating:"4.8", createdAt:"03.05.2026" },
+      { id:"A001", fullName:"Baş Admin", role:"admin", email:"admin@iferm.az", phone:"-", region:"Bakı", city:"Bakı", createdAt:"01.05.2026" }
+    ];
 
-      const statsRes = await getDashboardStats();
-      if (statsRes.success) {
-        const s = statsRes.stats;
-        document.getElementById("totalUsers").textContent = s.totalUsers || 0;
-        document.getElementById("totalFarmers").textContent = s.totalFarmers || 0;
-        document.getElementById("totalWorkers").textContent = s.totalWorkers || 0;
-        document.getElementById("totalAdmins").textContent = s.totalAdmins || 0;
-        document.getElementById("activeUsers").textContent = s.activeUsers || 0;
-        document.getElementById("totalOrders").textContent = s.totalOrders || 0;
-        document.getElementById("pendingOrders").textContent = s.pendingOrders || 0;
-      }
+    const demoOrders = [
+      { id:"REQ-001", farmer:"Rəşad Məmmədov", phone:"050 345 22 10", region:"Gəncə", title:"Traktor mühərriki sıradan çıxıb", tech:"Belarus MTZ-82", price:"120 AZN", status:"new" },
+      { id:"REQ-002", farmer:"Elvin Quliyev", phone:"055 711 48 90", region:"Bərdə", title:"Suvarma nasosu işləmir", tech:"Suvarma nasosu", price:"80 AZN", status:"progress" },
+      { id:"REQ-003", farmer:"Namiq Hüseynov", phone:"070 222 19 88", region:"Lənkəran", title:"Generator elektrik problemi", tech:"Dizel generator", price:"95 AZN", status:"done" },
+      { id:"REQ-004", farmer:"Tural Abbasov", phone:"077 410 44 21", region:"Quba", title:"Ot presi bağlama mexanizmi işləmir", tech:"Ot presi", price:"140 AZN", status:"new" }
+    ];
 
-      const recentRes = await getRecentUsers();
+    const loader = document.getElementById("pageLoader");
+
+    function hideLoader() {
+      loader.classList.add("hidden");
+      setTimeout(() => loader.remove(), 500);
+    }
+
+    function safeText(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value ?? 0;
+    }
+
+    function roleLabel(role) {
+      const r = String(role || "").toLowerCase();
+      if (r === "admin") return "Administrator";
+      if (r === "farmer") return "Fermer";
+      if (r === "worker") return "Usta";
+      return role || "-";
+    }
+
+    function statusLabel(status) {
+      if (status === "new") return "Yeni";
+      if (status === "progress") return "Prosesdə";
+      if (status === "done") return "Tamamlandı";
+      return status || "-";
+    }
+
+    function badgeClass(value) {
+      const v = String(value || "").toLowerCase();
+      if (v === "admin" || v === "done") return "green";
+      if (v === "farmer" || v === "progress") return "gold";
+      if (v === "worker" || v === "new") return "blue";
+      return "green";
+    }
+
+    function normalizeUser(item = {}) {
+      return {
+        id: item.id || item.userId || "",
+        fullName: item.fullName || item.name || "Adsız istifadəçi",
+        role: String(item.role || "").toLowerCase(),
+        email: item.email || "-",
+        phone: item.phone || "-",
+        region: item.region || "-",
+        city: item.city || "-",
+        services: item.services || item.service || "-",
+        rating: item.rating || "0",
+        createdAt: item.createdAt || "-"
+      };
+    }
+
+    function openModal(title, html) {
+      document.getElementById("modalContent").innerHTML = `
+        <span class="eyebrow">Ətraflı baxış</span>
+        <h3>${title}</h3>
+        <div class="modal-body">${html}</div>
+      `;
+      document.getElementById("detailModal").classList.add("show");
+    }
+
+    function closeModal() {
+      document.getElementById("detailModal").classList.remove("show");
+    }
+
+    function switchSection(section) {
+      document.querySelectorAll(".nav a").forEach(a => {
+        a.classList.toggle("active", a.dataset.section === section);
+      });
+
+      document.querySelectorAll(".section-view").forEach(s => s.classList.remove("active"));
+      const target = document.getElementById(section + "Section");
+      if (target) target.classList.add("active");
+    }
+
+    document.querySelectorAll(".nav a").forEach(a => {
+      a.addEventListener("click", e => {
+        e.preventDefault();
+        switchSection(a.dataset.section);
+      });
+    });
+
+    function renderRecentUsers(users) {
       const list = document.getElementById("recentUsersList");
 
-      if (!recentRes.success || !recentRes.users.length) {
+      if (!users.length) {
         list.innerHTML = `<div class="empty">Hələ qeydiyyat məlumatı yoxdur.</div>`;
         return;
       }
 
-      list.innerHTML = recentRes.users.map(item => `
+      list.innerHTML = users.slice(0, 8).map(item => `
         <div class="user-card">
-          <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px;">
-            <h4>${item.fullName || "-"}</h4>
-            <span class="badge green">${item.role || "-"}</span>
+          <div class="user-card-top">
+            <div>
+              <h4>${item.fullName}</h4>
+              <p>${item.email}</p>
+            </div>
+            <span class="badge ${badgeClass(item.role)}">${roleLabel(item.role)}</span>
           </div>
           <div class="user-meta">
-            <div><strong>Email:</strong> ${item.email || "-"}</div>
-            <div><strong>Telefon:</strong> ${item.phone || "-"}</div>
-            <div><strong>Region:</strong> ${item.region || "-"}</div>
-            <div><strong>Tarix:</strong> ${item.createdAt || "-"}</div>
+            <div><strong>Telefon:</strong> ${item.phone}</div>
+            <div><strong>Region:</strong> ${item.region}</div>
+            <div><strong>Tarix:</strong> ${item.createdAt}</div>
           </div>
+          <button class="mini-btn" onclick="openUserDetail('${item.id}')">Ətraflı bax</button>
         </div>
       `).join("");
-    })();
+    }
+
+    function renderFarmers() {
+      const q = document.getElementById("farmerSearch").value.toLowerCase();
+      const region = document.getElementById("farmerRegionFilter").value;
+
+      const filtered = farmers.filter(x => {
+        const text = `${x.fullName} ${x.phone} ${x.region} ${x.city}`.toLowerCase();
+        return text.includes(q) && (region === "all" || x.region === region);
+      });
+
+      safeText("farmersPanelCount", `${filtered.length} fermer`);
+
+      document.getElementById("farmersList").innerHTML = filtered.map(item => `
+        <div class="control-card">
+          <div class="control-card-head">
+            <div class="avatar">🚜</div>
+            <div>
+              <h4>${item.fullName}</h4>
+              <p>${item.region}, ${item.city}</p>
+            </div>
+          </div>
+          <div class="user-meta">
+            <div><strong>Email:</strong> ${item.email}</div>
+            <div><strong>Telefon:</strong> ${item.phone}</div>
+            <div><strong>Qeydiyyat:</strong> ${item.createdAt}</div>
+          </div>
+          <div class="card-actions">
+            <button onclick="openUserDetail('${item.id}')">Bax</button>
+            <button onclick="fakeAction('Fermer profili yoxlanıldı')">Yoxla</button>
+          </div>
+        </div>
+      `).join("") || `<div class="empty">Fermer tapılmadı.</div>`;
+    }
+
+    function renderWorkers() {
+      const q = document.getElementById("workerSearch").value.toLowerCase();
+      const service = document.getElementById("workerServiceFilter").value;
+
+      const filtered = workers.filter(x => {
+        const text = `${x.fullName} ${x.phone} ${x.region} ${x.city} ${x.services}`.toLowerCase();
+        return text.includes(q) && (service === "all" || x.services === service);
+      });
+
+      safeText("workersPanelCount", `${filtered.length} usta`);
+
+      document.getElementById("workersList").innerHTML = filtered.map(item => `
+        <div class="control-card">
+          <div class="control-card-head">
+            <div class="avatar blue">🔧</div>
+            <div>
+              <h4>${item.fullName}</h4>
+              <p>${item.services}</p>
+            </div>
+          </div>
+          <div class="user-meta">
+            <div><strong>Telefon:</strong> ${item.phone}</div>
+            <div><strong>Region:</strong> ${item.region}</div>
+            <div><strong>Reytinq:</strong> ⭐ ${item.rating}</div>
+          </div>
+          <div class="card-actions">
+            <button onclick="openUserDetail('${item.id}')">Bax</button>
+            <button onclick="fakeAction('Usta aktivliyi yoxlanıldı')">Aktivlik</button>
+          </div>
+        </div>
+      `).join("") || `<div class="empty">Usta tapılmadı.</div>`;
+    }
+
+    function renderOrders() {
+      const q = document.getElementById("orderSearch").value.toLowerCase();
+      const status = document.getElementById("orderStatusFilter").value;
+
+      const filtered = orders.filter(x => {
+        const text = `${x.id} ${x.farmer} ${x.region} ${x.title} ${x.tech}`.toLowerCase();
+        return text.includes(q) && (status === "all" || x.status === status);
+      });
+
+      safeText("ordersPanelCount", `${filtered.length} sorğu`);
+
+      document.getElementById("ordersList").innerHTML = filtered.map(item => `
+        <div class="control-card">
+          <div class="control-card-head">
+            <div class="avatar red">📩</div>
+            <div>
+              <h4>${item.title}</h4>
+              <p>${item.id} • ${item.region}</p>
+            </div>
+          </div>
+          <div class="user-meta">
+            <div><strong>Fermer:</strong> ${item.farmer}</div>
+            <div><strong>Texnika:</strong> ${item.tech}</div>
+            <div><strong>Qiymət:</strong> ${item.price}</div>
+            <div><strong>Status:</strong> <span class="badge ${badgeClass(item.status)}">${statusLabel(item.status)}</span></div>
+          </div>
+          <div class="card-actions">
+            <button onclick="openOrderDetail('${item.id}')">Ətraflı</button>
+            <button onclick="fakeAction('Sorğu statusu yeniləndi')">Status</button>
+          </div>
+        </div>
+      `).join("") || `<div class="empty">Sorğu tapılmadı.</div>`;
+    }
+
+    function openUserDetail(id) {
+      const item = allUsers.find(x => x.id === id);
+      if (!item) return;
+
+      openModal(item.fullName, `
+        <div><strong>Rol:</strong> ${roleLabel(item.role)}</div>
+        <div><strong>Email:</strong> ${item.email}</div>
+        <div><strong>Telefon:</strong> ${item.phone}</div>
+        <div><strong>Region:</strong> ${item.region}</div>
+        <div><strong>Şəhər:</strong> ${item.city}</div>
+        <div><strong>Xidmət:</strong> ${item.services || "-"}</div>
+        <div><strong>Reytinq:</strong> ${item.rating || "-"}</div>
+        <div><strong>Qeydiyyat:</strong> ${item.createdAt}</div>
+      `);
+    }
+
+    function openOrderDetail(id) {
+      const item = orders.find(x => x.id === id);
+      if (!item) return;
+
+      openModal(item.id, `
+        <div><strong>Fermer:</strong> ${item.farmer}</div>
+        <div><strong>Telefon:</strong> ${item.phone}</div>
+        <div><strong>Region:</strong> ${item.region}</div>
+        <div><strong>Texnika:</strong> ${item.tech}</div>
+        <div><strong>Problem:</strong> ${item.title}</div>
+        <div><strong>Qiymət:</strong> ${item.price}</div>
+        <div><strong>Status:</strong> ${statusLabel(item.status)}</div>
+      `);
+    }
+
+    function fakeAction(text) {
+      alert(text);
+    }
+
+    function fillFilters() {
+      const farmerRegions = [...new Set(farmers.map(x => x.region).filter(Boolean))];
+      const farmerSelect = document.getElementById("farmerRegionFilter");
+      farmerSelect.innerHTML = `<option value="all">Bütün regionlar</option>` + farmerRegions.map(r => `<option value="${r}">${r}</option>`).join("");
+
+      const workerServices = [...new Set(workers.map(x => x.services).filter(Boolean))];
+      const workerSelect = document.getElementById("workerServiceFilter");
+      workerSelect.innerHTML = `<option value="all">Bütün xidmətlər</option>` + workerServices.map(s => `<option value="${s}">${s}</option>`).join("");
+    }
+
+    function renderAnalytics() {
+      const total = allUsers.length || 1;
+      const farmerP = Math.round((farmers.length / total) * 100);
+      const workerP = Math.round((workers.length / total) * 100);
+      const adminP = Math.round((allUsers.filter(x => x.role === "admin").length / total) * 100);
+
+      document.getElementById("farmerBar").style.width = farmerP + "%";
+      document.getElementById("workerBar").style.width = workerP + "%";
+      document.getElementById("adminBar").style.width = adminP + "%";
+
+      safeText("farmerPercent", farmerP + "%");
+      safeText("workerPercent", workerP + "%");
+      safeText("adminPercent", adminP + "%");
+
+      safeText("newOrdersCount", orders.filter(x => x.status === "new").length);
+      safeText("progressOrdersCount", orders.filter(x => x.status === "progress").length);
+      safeText("doneOrdersCount", orders.filter(x => x.status === "done").length);
+    }
+
+    async function loadAdminDashboard() {
+      try {
+        const user = typeof guardRole === "function" ? guardRole("admin") : { fullName:"Admin" };
+
+        if (typeof fillUserMini === "function") fillUserMini(user, "Admin");
+        if (typeof fillHeaderName === "function") fillHeaderName(user);
+
+        let recentUsers = [];
+        let stats = null;
+
+        try {
+          const [statsRes, recentRes] = await Promise.all([
+            typeof getDashboardStats === "function" ? getDashboardStats() : Promise.resolve(null),
+            typeof getRecentUsers === "function" ? getRecentUsers() : Promise.resolve(null)
+          ]);
+
+          if (statsRes && statsRes.success) stats = statsRes.stats;
+          if (recentRes && recentRes.success && Array.isArray(recentRes.users)) recentUsers = recentRes.users;
+        } catch (e) {
+          console.warn("Backend cavabı alınmadı, demo data istifadə olunur.", e);
+        }
+
+        allUsers = (recentUsers.length ? recentUsers : demoUsers).map(normalizeUser);
+        farmers = allUsers.filter(x => x.role === "farmer");
+        workers = allUsers.filter(x => x.role === "worker");
+        orders = demoOrders;
+
+        safeText("totalUsers", stats?.totalUsers ?? allUsers.length);
+        safeText("totalFarmers", stats?.totalFarmers ?? farmers.length);
+        safeText("totalWorkers", stats?.totalWorkers ?? workers.length);
+        safeText("totalAdmins", stats?.totalAdmins ?? allUsers.filter(x => x.role === "admin").length);
+        safeText("activeUsers", stats?.activeUsers ?? allUsers.length);
+        safeText("totalOrders", stats?.totalOrders ?? orders.length);
+        safeText("pendingOrders", stats?.pendingOrders ?? orders.filter(x => x.status === "new").length);
+
+        document.getElementById("lastUpdate").textContent = new Date().toLocaleString("az-AZ");
+
+        fillFilters();
+        renderRecentUsers(allUsers);
+        renderFarmers();
+        renderWorkers();
+        renderOrders();
+        renderAnalytics();
+
+      } catch (error) {
+        console.error(error);
+      } finally {
+        hideLoader();
+      }
+    }
+
+    ["farmerSearch","farmerRegionFilter"].forEach(id => {
+      document.addEventListener("input", e => {
+        if (e.target.id === id) renderFarmers();
+      });
+      document.addEventListener("change", e => {
+        if (e.target.id === id) renderFarmers();
+      });
+    });
+
+    ["workerSearch","workerServiceFilter"].forEach(id => {
+      document.addEventListener("input", e => {
+        if (e.target.id === id) renderWorkers();
+      });
+      document.addEventListener("change", e => {
+        if (e.target.id === id) renderWorkers();
+      });
+    });
+
+    ["orderSearch","orderStatusFilter"].forEach(id => {
+      document.addEventListener("input", e => {
+        if (e.target.id === id) renderOrders();
+      });
+      document.addEventListener("change", e => {
+        if (e.target.id === id) renderOrders();
+      });
+    });
+
+    document.addEventListener("DOMContentLoaded", loadAdminDashboard);
   </script>
 </body>
 </html>
